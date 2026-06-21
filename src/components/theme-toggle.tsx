@@ -14,6 +14,20 @@ import {
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  // Defer rendering until after hydration to avoid ID and icon mismatches
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <Button variant="ghost" size="icon" className="w-9 h-9 border border-white/10 hover:border-primary/50 transition-all rounded-none" disabled>
+        <Sun className="h-[1rem] w-[1rem]" />
+      </Button>
+    );
+  }
 
   return (
     <DropdownMenu>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Calendar } from '@/components/ui/calendar';
@@ -11,7 +11,12 @@ import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
 export default function ReservationsPage() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
+
+  // Initialize date on client to avoid hydration mismatch with new Date()
+  useEffect(() => {
+    setDate(new Date());
+  }, []);
 
   return (
     <main className="min-h-screen bg-background">
