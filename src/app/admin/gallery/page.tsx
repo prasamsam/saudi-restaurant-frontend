@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { 
   Plus, 
   Trash2, 
@@ -11,15 +12,17 @@ import {
   ImageIcon,
   Eye,
   Edit2,
-  Wand2,
-  Sparkles,
-  Loader2,
-  X
+  X,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  SlidersHorizontal
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 import { 
   Dialog, 
   DialogContent, 
@@ -29,7 +32,7 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { editImage } from '@/ai/flows/image-editor-flow';
+import Cropper, { Area } from 'react-easy-crop';
 
 const mockGallery = [
   { id: 1, title: "Grand Ballroom", category: "Interior", url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400" },
@@ -44,8 +47,15 @@ export default function GalleryCMS() {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [filter, setFilter] = useState('All');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [aiInstruction, setAiInstruction] = useState("");
-  const [isEditingImage, setIsEditingImage] = useState(false);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [brightness, setBrightness] = useState(100);
+  const [contrast, setContrast] = useState(100);
+  const [saturation, setSaturation] = useState(100);
+
+  const onCropComplete = useCallback((_: Area, __: Area) => {
+    // Logic for final crop data if needed for backend
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -53,26 +63,18 @@ export default function GalleryCMS() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
+        resetAdjustments();
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleAiImageEdit = async () => {
-    if (!previewImage || !aiInstruction) return;
-    setIsEditingImage(true);
-    try {
-      const result = await editImage({ 
-        imageUri: previewImage, 
-        instruction: aiInstruction 
-      });
-      setPreviewImage(result.editedImageUri);
-      setAiInstruction("");
-    } catch (error) {
-      console.error("AI Image Edit failed", error);
-    } finally {
-      setIsEditingImage(false);
-    }
+  const resetAdjustments = () => {
+    setBrightness(100);
+    setContrast(100);
+    setSaturation(100);
+    setZoom(1);
+    setCrop({ x: 0, y: 0 });
   };
 
   return (
@@ -107,35 +109,26 @@ export default function GalleryCMS() {
                 <Plus className="w-4 h-4 mr-2" /> Upload Image
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-4xl">
+            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-5xl">
               <DialogHeader>
                 <DialogTitle className="font-headline text-2xl">Upload Visual Asset</DialogTitle>
               </DialogHeader>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 py-8">
-                <div className="space-y-6">
-                  <div className="relative border-2 border-dashed border-border aspect-square flex flex-col items-center justify-center group hover:border-primary/50 transition-colors overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-8">
+                {/* Manual Editor Area */}
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="relative aspect-video bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[400px]">
                     {previewImage ? (
-                      <>
-                        <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity gap-3">
-                          <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest font-bold">
-                             <Edit2 className="w-3.5 h-3.5 mr-2" /> Replace Asset
-                          </Button>
-                          <input 
-                            type="file" 
-                            className="absolute inset-0 opacity-0 cursor-pointer" 
-                            onChange={handleFileChange}
-                          />
-                          <Button 
-                            variant="destructive" 
-                            size="icon" 
-                            className="w-8 h-8 rounded-none"
-                            onClick={() => setPreviewImage(null)}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </>
+                      <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
+                        <Cropper
+                          image={previewImage}
+                          crop={crop}
+                          zoom={zoom}
+                          aspect={16 / 9}
+                          onCropChange={setCrop}
+                          onCropComplete={onCropComplete}
+                          onZoomChange={setZoom}
+                        />
+                      </div>
                     ) : (
                       <>
                         <Upload className="w-10 h-10 mb-4 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -149,54 +142,75 @@ export default function GalleryCMS() {
                     )}
                   </div>
 
-                  {/* AI Lab Integration */}
                   {previewImage && (
-                    <div className="p-5 bg-primary/5 border border-primary/20 space-y-4">
-                      <div className="flex items-center space-x-2">
-                        <Wand2 className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-[9px] uppercase tracking-widest text-primary font-bold">AI Visual Refiner</span>
+                    <div className="flex items-center justify-between px-4 py-2 bg-accent/20 border border-border">
+                      <div className="flex items-center space-x-4">
+                        <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
+                        <span className="text-[10px] uppercase tracking-widest font-bold">{Math.round(zoom * 100)}%</span>
+                        <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
                       </div>
-                      <div className="space-y-2">
-                        <Input 
-                          value={aiInstruction}
-                          onChange={(e) => setAiInstruction(e.target.value)}
-                          placeholder="e.g. 'Make lighting more dramatic'"
-                          className="h-9 text-[10px] bg-background border-border rounded-none"
-                        />
-                        <Button 
-                          disabled={isEditingImage || !aiInstruction}
-                          onClick={handleAiImageEdit}
-                          className="w-full h-8 text-[9px] uppercase tracking-widest rounded-none bg-primary text-primary-foreground font-bold"
-                        >
-                          {isEditingImage ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <Sparkles className="w-3 h-3 mr-2" />}
-                          Enhance Visual
-                        </Button>
-                      </div>
+                      <Button variant="ghost" size="sm" onClick={resetAdjustments} className="text-[9px] uppercase tracking-widest font-bold">
+                        <RotateCcw className="w-3 h-3 mr-2" /> Reset
+                      </Button>
                     </div>
                   )}
                 </div>
 
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Asset Title</Label>
-                    <Input className="bg-background border-border rounded-none text-xs" placeholder="e.g. Saffron Sea Bass Detail" />
+                {/* Adjustments & Info */}
+                <div className="lg:col-span-5 space-y-8">
+                  <div className="space-y-6 bg-accent/10 p-6 border border-border">
+                    <div className="flex items-center space-x-2 mb-2">
+                       <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+                       <span className="text-[9px] uppercase tracking-widest text-primary font-bold">Manual Adjustments</span>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Brightness</Label>
+                          <span className="text-[8px] font-bold text-primary">{brightness}%</span>
+                        </div>
+                        <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Contrast</Label>
+                          <span className="text-[8px] font-bold text-primary">{contrast}%</span>
+                        </div>
+                        <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Saturation</Label>
+                          <span className="text-[8px] font-bold text-primary">{saturation}%</span>
+                        </div>
+                        <Slider value={[saturation]} min={0} max={200} step={1} onValueChange={([v]) => setSaturation(v)} />
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category Mapping</Label>
-                    <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-xs outline-none uppercase tracking-widest font-bold">
-                      <option>Culinary</option>
-                      <option>Interior</option>
-                      <option>Lifestyle</option>
-                      <option>Event</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Alt Text (SEO)</Label>
-                    <Input className="bg-background border-border rounded-none text-xs" placeholder="Describe the image..." />
+
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Asset Title</Label>
+                      <Input className="bg-background border-border rounded-none text-xs" placeholder="e.g. Saffron Sea Bass Detail" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category Mapping</Label>
+                      <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-xs outline-none uppercase tracking-widest font-bold">
+                        <option>Culinary</option>
+                        <option>Interior</option>
+                        <option>Lifestyle</option>
+                        <option>Event</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Alt Text (SEO)</Label>
+                      <Input className="bg-background border-border rounded-none text-xs" placeholder="Describe the image..." />
+                    </div>
                   </div>
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="pt-6 border-t border-border">
                 <Button className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-6 rounded-none">
                   Finalize & Sync
                 </Button>
@@ -261,7 +275,7 @@ export default function GalleryCMS() {
                     <p className="text-[9px] uppercase tracking-widest text-muted-foreground">{img.category}</p>
                   </div>
                   <div className="flex items-center space-x-2">
-                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border flex items-center">
+                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border flex items-center font-bold">
                        <Edit2 className="w-3 h-3 mr-2" /> Modify
                      </Button>
                      <Button variant="ghost" size="icon" className="text-muted-foreground/30 hover:text-destructive">
