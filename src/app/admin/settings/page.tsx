@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Settings as SettingsIcon, 
   Store, 
@@ -8,7 +8,10 @@ import {
   Bell, 
   ShieldCheck, 
   Globe,
-  Save
+  Save,
+  Upload,
+  Edit2,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +22,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Separator } from '@/components/ui/separator';
 
 export default function SettingsPage() {
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
   return (
     <div className="space-y-12 max-w-5xl mx-auto">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -32,39 +37,79 @@ export default function SettingsPage() {
       </header>
 
       <div className="grid grid-cols-1 gap-12">
+        {/* Brand Identity & Logo */}
+        <Card className="bg-card border-border rounded-none shadow-none">
+          <CardHeader className="p-8 border-b border-border">
+            <div className="flex items-center space-x-4 mb-2">
+              <ImageIcon className="w-5 h-5 text-primary" />
+              <CardTitle className="font-headline text-2xl">Brand Identity</CardTitle>
+            </div>
+            <CardDescription className="text-[10px] uppercase tracking-widest">Visual assets for your establishment</CardDescription>
+          </CardHeader>
+          <CardContent className="p-8">
+            <div className="flex flex-col md:flex-row items-start gap-10">
+              <div className="w-48 h-48 bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group">
+                {logoPreview ? (
+                  <>
+                    <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain p-4" />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest">
+                        <Edit2 className="w-4 h-4 mr-2" /> Edit Logo
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-8 h-8 text-muted-foreground mb-4" />
+                    <p className="text-[8px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Official Logo</p>
+                    <input 
+                      type="file" 
+                      className="absolute inset-0 opacity-0 cursor-pointer" 
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setLogoPreview(URL.createObjectURL(file));
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+              <div className="flex-1 space-y-6">
+                <div className="space-y-3">
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Company Legal Name</Label>
+                  <Input className="bg-background border-border rounded-none h-12" defaultValue="Majesty Bistro Group L.L.C" />
+                </div>
+                <div className="space-y-3">
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Tax Registration Number (TRN)</Label>
+                  <Input className="bg-background border-border rounded-none h-12" defaultValue="123-4567-890-SA" />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Restaurant Profile */}
         <Card className="bg-card border-border rounded-none shadow-none">
           <CardHeader className="p-8 border-b border-border">
             <div className="flex items-center space-x-4 mb-2">
               <Store className="w-5 h-5 text-primary" />
-              <CardTitle className="font-headline text-2xl">Restaurant Profile</CardTitle>
+              <CardTitle className="font-headline text-2xl">Establishment Details</CardTitle>
             </div>
-            <CardDescription className="text-[10px] uppercase tracking-widest">Publicly visible establishment information</CardDescription>
+            <CardDescription className="text-[10px] uppercase tracking-widest">Publicly visible contact information</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-3">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Establishment Name</Label>
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Display Name</Label>
                 <Input className="bg-background border-border rounded-none h-12" defaultValue="Majesty Bistro" />
               </div>
               <div className="space-y-3">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Official Email</Label>
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Concierge Email</Label>
                 <Input className="bg-background border-border rounded-none h-12" defaultValue="concierge@majestybistro.com" />
               </div>
             </div>
             <div className="space-y-3">
-              <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Physical Address</Label>
+              <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Headquarters Address</Label>
               <Textarea className="bg-background border-border rounded-none min-h-[100px] leading-relaxed" defaultValue="King Fahd Road, Al-Sahafa District, Riyadh, Saudi Arabia" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-3">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Phone Number</Label>
-                <Input className="bg-background border-border rounded-none h-12" defaultValue="+966 11 234 5678" />
-              </div>
-              <div className="space-y-3">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Website URL</Label>
-                <Input className="bg-background border-border rounded-none h-12" defaultValue="https://majestybistro.com" />
-              </div>
             </div>
           </CardContent>
         </Card>

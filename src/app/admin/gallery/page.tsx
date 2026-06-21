@@ -9,7 +9,8 @@ import {
   List, 
   MoreVertical,
   ImageIcon,
-  Eye
+  Eye,
+  Edit2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,6 +38,14 @@ const mockGallery = [
 export default function GalleryCMS() {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [filter, setFilter] = useState('All');
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setPreviewImage(URL.createObjectURL(file));
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -64,40 +73,67 @@ export default function GalleryCMS() {
                <List className="w-4 h-4" />
              </Button>
           </div>
-          <Dialog>
+          <Dialog onOpenChange={(open) => !open && setPreviewImage(null)}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-11">
                 <Plus className="w-4 h-4 mr-2" /> Upload Image
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-md">
+            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-xl">
               <DialogHeader>
                 <DialogTitle className="font-headline text-2xl">Upload Visual Asset</DialogTitle>
               </DialogHeader>
-              <div className="py-8 space-y-6">
-                <div className="border-2 border-dashed border-border p-12 text-center group hover:border-primary/50 transition-colors cursor-pointer">
-                  <Upload className="w-10 h-10 mx-auto mb-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Click or Drag to Upload</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-8">
+                <div className="relative border-2 border-dashed border-border aspect-square flex flex-col items-center justify-center group hover:border-primary/50 transition-colors overflow-hidden">
+                  {previewImage ? (
+                    <>
+                      <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest font-bold">
+                           <Edit2 className="w-3.5 h-3.5 mr-2" /> Replace Asset
+                        </Button>
+                        <input 
+                          type="file" 
+                          className="absolute inset-0 opacity-0 cursor-pointer" 
+                          onChange={handleFileChange}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-10 h-10 mb-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Drop Asset Here</p>
+                      <input 
+                        type="file" 
+                        className="absolute inset-0 opacity-0 cursor-pointer" 
+                        onChange={handleFileChange}
+                      />
+                    </>
+                  )}
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Image Title</Label>
-                    <Input className="bg-background border-border rounded-none" placeholder="e.g. Saffron Sea Bass" />
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Asset Title</Label>
+                    <Input className="bg-background border-border rounded-none text-xs" placeholder="e.g. Saffron Sea Bass Detail" />
                   </div>
                   <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category</Label>
-                    <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-xs outline-none">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category Mapping</Label>
+                    <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-xs outline-none uppercase tracking-widest font-bold">
                       <option>Culinary</option>
                       <option>Interior</option>
                       <option>Lifestyle</option>
                       <option>Event</option>
                     </select>
                   </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Alt Text (SEO)</Label>
+                    <Input className="bg-background border-border rounded-none text-xs" placeholder="Describe the image..." />
+                  </div>
                 </div>
               </div>
               <DialogFooter>
                 <Button className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-6 rounded-none">
-                  Finalize Upload
+                  Finalize & Sync
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -133,7 +169,7 @@ export default function GalleryCMS() {
                     <img src={img.url} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button variant="ghost" size="icon" className="w-9 h-9 rounded-none bg-white/10 hover:bg-primary transition-all text-white">
-                        <Eye className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" />
                       </Button>
                       <Button variant="ghost" size="icon" className="w-9 h-9 rounded-none bg-white/10 hover:bg-destructive transition-all text-white">
                         <Trash2 className="w-4 h-4" />
@@ -160,7 +196,9 @@ export default function GalleryCMS() {
                     <p className="text-[9px] uppercase tracking-widest text-muted-foreground">{img.category}</p>
                   </div>
                   <div className="flex items-center space-x-2">
-                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border">Edit Info</Button>
+                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border flex items-center">
+                       <Edit2 className="w-3 h-3 mr-2" /> Modify
+                     </Button>
                      <Button variant="ghost" size="icon" className="text-muted-foreground/30 hover:text-destructive">
                        <Trash2 className="w-4 h-4" />
                      </Button>
