@@ -16,7 +16,8 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Crop as CropIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -31,6 +32,13 @@ import {
   DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { cn } from '@/lib/utils';
 import Cropper, { Area } from 'react-easy-crop';
 
@@ -47,8 +55,11 @@ export default function GalleryCMS() {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [filter, setFilter] = useState('All');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  
+  // Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [aspect, setAspect] = useState<number | undefined>(16 / 9);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
@@ -75,6 +86,7 @@ export default function GalleryCMS() {
     setSaturation(100);
     setZoom(1);
     setCrop({ x: 0, y: 0 });
+    setAspect(16 / 9);
   };
 
   return (
@@ -116,14 +128,14 @@ export default function GalleryCMS() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-8">
                 {/* Manual Editor Area */}
                 <div className="lg:col-span-7 space-y-6">
-                  <div className="relative aspect-video bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[400px]">
+                  <div className="relative aspect-video bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[450px]">
                     {previewImage ? (
                       <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
                         <Cropper
                           image={previewImage}
                           crop={crop}
                           zoom={zoom}
-                          aspect={16 / 9}
+                          aspect={aspect}
                           onCropChange={setCrop}
                           onCropComplete={onCropComplete}
                           onZoomChange={setZoom}
@@ -144,10 +156,28 @@ export default function GalleryCMS() {
 
                   {previewImage && (
                     <div className="flex items-center justify-between px-4 py-2 bg-accent/20 border border-border">
-                      <div className="flex items-center space-x-4">
-                        <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
-                        <span className="text-[10px] uppercase tracking-widest font-bold">{Math.round(zoom * 100)}%</span>
-                        <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
+                      <div className="flex items-center space-x-6">
+                        <div className="flex items-center space-x-2">
+                          <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
+                          <span className="text-[10px] uppercase tracking-widest font-bold w-12 text-center">{Math.round(zoom * 100)}%</span>
+                          <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
+                        </div>
+                        <div className="h-6 w-[1px] bg-border" />
+                        <div className="flex items-center space-x-3">
+                           <CropIcon className="w-4 h-4 text-primary" />
+                           <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                              <SelectTrigger className="w-32 h-8 text-[10px] uppercase tracking-widest rounded-none border-border">
+                                <SelectValue placeholder="Aspect Ratio" />
+                              </SelectTrigger>
+                              <SelectContent className="rounded-none border-border">
+                                <SelectItem value="1.7777777777777777" className="text-[10px] uppercase tracking-widest">16:9 Cinema</SelectItem>
+                                <SelectItem value="1" className="text-[10px] uppercase tracking-widest">1:1 Square</SelectItem>
+                                <SelectItem value="1.3333333333333333" className="text-[10px] uppercase tracking-widest">4:3 Photo</SelectItem>
+                                <SelectItem value="1.5" className="text-[10px] uppercase tracking-widest">3:2 Classic</SelectItem>
+                                <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Crop</SelectItem>
+                              </SelectContent>
+                           </Select>
+                        </div>
                       </div>
                       <Button variant="ghost" size="sm" onClick={resetAdjustments} className="text-[9px] uppercase tracking-widest font-bold">
                         <RotateCcw className="w-3 h-3 mr-2" /> Reset
@@ -196,12 +226,17 @@ export default function GalleryCMS() {
                     </div>
                     <div className="space-y-2">
                       <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category Mapping</Label>
-                      <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-xs outline-none uppercase tracking-widest font-bold">
-                        <option>Culinary</option>
-                        <option>Interior</option>
-                        <option>Lifestyle</option>
-                        <option>Event</option>
-                      </select>
+                      <Select defaultValue="Culinary">
+                        <SelectTrigger className="w-full bg-background border-border rounded-none text-xs uppercase tracking-widest font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-none border-border">
+                          <SelectItem value="Culinary" className="text-[10px] uppercase tracking-widest">Culinary</SelectItem>
+                          <SelectItem value="Interior" className="text-[10px] uppercase tracking-widest">Interior</SelectItem>
+                          <SelectItem value="Lifestyle" className="text-[10px] uppercase tracking-widest">Lifestyle</SelectItem>
+                          <SelectItem value="Event" className="text-[10px] uppercase tracking-widest">Event</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="space-y-2">
                       <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Alt Text (SEO)</Label>

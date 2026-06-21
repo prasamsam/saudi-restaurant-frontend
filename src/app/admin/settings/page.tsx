@@ -17,7 +17,8 @@ import {
   SlidersHorizontal,
   Maximize2,
   Minimize2,
-  RotateCcw
+  RotateCcw,
+  Crop as CropIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +28,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import Cropper, { Area } from 'react-easy-crop';
 
 export default function SettingsPage() {
@@ -35,6 +43,7 @@ export default function SettingsPage() {
   // Manual Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
@@ -49,13 +58,19 @@ export default function SettingsPage() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setLogoPreview(reader.result as string);
-        setBrightness(100);
-        setContrast(100);
-        setSaturation(100);
-        setZoom(1);
+        resetVisuals();
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const resetVisuals = () => {
+    setBrightness(100);
+    setContrast(100);
+    setSaturation(100);
+    setZoom(1);
+    setAspect(1);
+    setCrop({ x: 0, y: 0 });
   };
 
   return (
@@ -82,7 +97,7 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="p-8">
             <div className="flex flex-col lg:flex-row items-start gap-12">
-              <div className="space-y-6 w-full lg:w-72">
+              <div className="space-y-6 w-full lg:w-80">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Official Logo</Label>
                 <div className="w-full aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group overflow-hidden">
                   {logoPreview ? (
@@ -91,7 +106,7 @@ export default function SettingsPage() {
                         image={logoPreview}
                         crop={crop}
                         zoom={zoom}
-                        aspect={1}
+                        aspect={aspect}
                         onCropChange={setCrop}
                         onCropComplete={onCropComplete}
                         onZoomChange={setZoom}
@@ -123,32 +138,53 @@ export default function SettingsPage() {
                 {/* Manual Visual Controls */}
                 {logoPreview && (
                   <div className="p-5 bg-accent/5 border border-border space-y-5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <div className="flex items-center space-x-2">
                         <SlidersHorizontal className="w-3 h-3 text-primary" />
                         <span className="text-[8px] uppercase tracking-widest text-primary font-bold">Refine Visual</span>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => { setBrightness(100); setContrast(100); setSaturation(100); setZoom(1); }} className="h-5 text-[7px] uppercase font-bold">Reset</Button>
+                      <Button variant="ghost" size="sm" onClick={resetVisuals} className="h-5 text-[7px] uppercase font-bold">Reset</Button>
                     </div>
 
                     <div className="space-y-4">
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
-                          <span>Brightness</span>
-                          <span className="text-primary font-bold">{brightness}%</span>
-                        </div>
-                        <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
+                      {/* Aspect Selector */}
+                      <div className="space-y-2">
+                         <div className="flex items-center text-[7px] uppercase tracking-widest text-muted-foreground mb-1">
+                            <CropIcon className="w-2.5 h-2.5 mr-2" /> Format
+                         </div>
+                         <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                           <SelectTrigger className="w-full h-8 text-[9px] uppercase tracking-widest rounded-none border-border">
+                              <SelectValue placeholder="Format" />
+                           </SelectTrigger>
+                           <SelectContent className="rounded-none border-border">
+                              <SelectItem value="1" className="text-[9px] uppercase tracking-widest">1:1 Square</SelectItem>
+                              <SelectItem value="1.3333333333333333" className="text-[9px] uppercase tracking-widest">4:3 Pro</SelectItem>
+                              <SelectItem value="1.7777777777777777" className="text-[9px] uppercase tracking-widest">16:9 Cinema</SelectItem>
+                              <SelectItem value="free" className="text-[9px] uppercase tracking-widest">Free Style</SelectItem>
+                           </SelectContent>
+                        </Select>
                       </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
-                          <span>Contrast</span>
-                          <span className="text-primary font-bold">{contrast}%</span>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
+                            <span>Brightness</span>
+                            <span className="text-primary font-bold">{brightness}%</span>
+                          </div>
+                          <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
                         </div>
-                        <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
+                            <span>Contrast</span>
+                            <span className="text-primary font-bold">{contrast}%</span>
+                          </div>
+                          <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                        </div>
                       </div>
-                      <div className="flex justify-center space-x-2 pt-2">
+
+                      <div className="flex justify-center space-x-3 pt-2 border-t border-border">
                         <Button variant="outline" size="icon" className="w-7 h-7 rounded-none border-border" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-3 h-3" /></Button>
-                        <span className="text-[9px] font-bold self-center">{Math.round(zoom * 100)}%</span>
+                        <span className="text-[9px] font-bold self-center w-8 text-center">{Math.round(zoom * 100)}%</span>
                         <Button variant="outline" size="icon" className="w-7 h-7 rounded-none border-border" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-3 h-3" /></Button>
                       </div>
                     </div>
@@ -279,26 +315,41 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Primary Currency</Label>
-                <select className="w-full bg-background border border-border text-foreground h-12 px-3 rounded-none text-xs outline-none font-bold tracking-widest">
-                  <option>SAR (Saudi Riyal)</option>
-                  <option>USD (US Dollar)</option>
-                  <option>AED (UAE Dirham)</option>
-                </select>
+                <Select defaultValue="SAR">
+                  <SelectTrigger className="w-full bg-background border-border rounded-none h-12 text-xs outline-none font-bold tracking-widest uppercase">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-none border-border">
+                    <SelectItem value="SAR" className="text-[10px] uppercase tracking-widest">SAR (Saudi Riyal)</SelectItem>
+                    <SelectItem value="USD" className="text-[10px] uppercase tracking-widest">USD (US Dollar)</SelectItem>
+                    <SelectItem value="AED" className="text-[10px] uppercase tracking-widest">AED (UAE Dirham)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Timezone</Label>
-                <select className="w-full bg-background border border-border text-foreground h-12 px-3 rounded-none text-xs outline-none font-bold tracking-widest">
-                  <option>(GMT+03:00) Riyadh</option>
-                  <option>(GMT+04:00) Dubai</option>
-                  <option>(GMT+00:00) UTC</option>
-                </select>
+                <Select defaultValue="Riyadh">
+                  <SelectTrigger className="w-full bg-background border-border rounded-none h-12 text-xs outline-none font-bold tracking-widest uppercase">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-none border-border">
+                    <SelectItem value="Riyadh" className="text-[10px] uppercase tracking-widest">(GMT+03:00) Riyadh</SelectItem>
+                    <SelectItem value="Dubai" className="text-[10px] uppercase tracking-widest">(GMT+04:00) Dubai</SelectItem>
+                    <SelectItem value="UTC" className="text-[10px] uppercase tracking-widest">(GMT+00:00) UTC</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">System Language</Label>
-                <select className="w-full bg-background border border-border text-foreground h-12 px-3 rounded-none text-xs outline-none font-bold tracking-widest">
-                  <option>English (Executive)</option>
-                  <option>Arabic (Modern Standard)</option>
-                </select>
+                <Select defaultValue="EN">
+                  <SelectTrigger className="w-full bg-background border-border rounded-none h-12 text-xs outline-none font-bold tracking-widest uppercase">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-none border-border">
+                    <SelectItem value="EN" className="text-[10px] uppercase tracking-widest">English (Executive)</SelectItem>
+                    <SelectItem value="AR" className="text-[10px] uppercase tracking-widest">Arabic (Modern Standard)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </CardContent>

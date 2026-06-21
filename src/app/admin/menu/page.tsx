@@ -14,7 +14,8 @@ import {
   SlidersHorizontal,
   Maximize2,
   Minimize2,
-  RotateCcw
+  RotateCcw,
+  Crop as CropIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,13 @@ import {
   DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateCulinaryDescription } from '@/ai/flows/culinary-description-generator';
@@ -54,9 +62,10 @@ export default function MenuManagement() {
   const [keywords, setKeywords] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
-  // Manual Editor State
+  // Visual Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
@@ -84,13 +93,19 @@ export default function MenuManagement() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
-        setBrightness(100);
-        setContrast(100);
-        setSaturation(100);
-        setZoom(1);
+        resetVisuals();
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const resetVisuals = () => {
+    setBrightness(100);
+    setContrast(100);
+    setSaturation(100);
+    setZoom(1);
+    setAspect(1);
+    setCrop({ x: 0, y: 0 });
   };
 
   return (
@@ -111,7 +126,7 @@ export default function MenuManagement() {
               <DialogTitle className="font-headline text-2xl">Add New Menu Item</DialogTitle>
             </DialogHeader>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-6">
-              {/* Manual Visual Editor */}
+              {/* Visual Presentation Area */}
               <div className="lg:col-span-5 space-y-6">
                 <div className="space-y-4">
                   <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Dish Presentation</Label>
@@ -122,7 +137,7 @@ export default function MenuManagement() {
                             image={previewImage}
                             crop={crop}
                             zoom={zoom}
-                            aspect={1}
+                            aspect={aspect}
                             onCropChange={setCrop}
                             onCropComplete={onCropComplete}
                             onZoomChange={setZoom}
@@ -144,35 +159,58 @@ export default function MenuManagement() {
 
                 {previewImage && (
                   <div className="p-5 bg-accent/10 border border-border space-y-6">
-                    <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+                    <div className="flex items-center justify-between border-b border-border pb-3">
                       <div className="flex items-center space-x-2">
                         <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
                         <span className="text-[9px] uppercase tracking-widest text-primary font-bold">Visual Refiner</span>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => { setBrightness(100); setContrast(100); setSaturation(100); setZoom(1); }} className="h-6 text-[8px] uppercase font-bold">
+                      <Button variant="ghost" size="sm" onClick={resetVisuals} className="h-6 text-[8px] uppercase font-bold">
                         <RotateCcw className="w-3 h-3 mr-1" /> Reset
                       </Button>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-5">
+                      {/* Aspect Ratio Selector */}
                       <div className="space-y-2">
-                        <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
-                          <span>Brightness</span>
-                          <span className="text-primary font-bold">{brightness}%</span>
-                        </div>
-                        <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
+                        <Label className="text-[8px] uppercase tracking-widest text-muted-foreground font-bold flex items-center">
+                           <CropIcon className="w-3 h-3 mr-2" /> Crop Preset
+                        </Label>
+                        <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                           <SelectTrigger className="w-full h-9 text-[10px] uppercase tracking-widest rounded-none border-border">
+                              <SelectValue placeholder="Select Ratio" />
+                           </SelectTrigger>
+                           <SelectContent className="rounded-none border-border">
+                              <SelectItem value="1" className="text-[10px] uppercase tracking-widest">1:1 Square</SelectItem>
+                              <SelectItem value="1.3333333333333333" className="text-[10px] uppercase tracking-widest">4:3 Photo</SelectItem>
+                              <SelectItem value="1.7777777777777777" className="text-[10px] uppercase tracking-widest">16:9 Banner</SelectItem>
+                              <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Crop</SelectItem>
+                           </SelectContent>
+                        </Select>
                       </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
-                          <span>Contrast</span>
-                          <span className="text-primary font-bold">{contrast}%</span>
+
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
+                            <span>Brightness</span>
+                            <span className="text-primary font-bold">{brightness}%</span>
+                          </div>
+                          <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
                         </div>
-                        <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
+                            <span>Contrast</span>
+                            <span className="text-primary font-bold">{contrast}%</span>
+                          </div>
+                          <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                        </div>
                       </div>
-                      <div className="space-y-2 text-center flex justify-center space-x-4">
-                        <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-3.5 h-3.5" /></Button>
-                        <span className="text-[10px] font-bold self-center">{Math.round(zoom * 100)}%</span>
-                        <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-3.5 h-3.5" /></Button>
+
+                      <div className="flex justify-center space-x-6 pt-2 border-t border-border mt-2">
+                        <div className="flex items-center space-x-2">
+                          <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-3.5 h-3.5" /></Button>
+                          <span className="text-[9px] font-bold w-10 text-center">{Math.round(zoom * 100)}%</span>
+                          <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-3.5 h-3.5" /></Button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -188,12 +226,17 @@ export default function MenuManagement() {
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category</Label>
-                    <select className="w-full bg-background border border-border text-foreground h-11 px-3 rounded-none text-xs outline-none font-bold tracking-widest uppercase">
-                      <option value="appetizers">Appetizers</option>
-                      <option value="mains">Mains</option>
-                      <option value="desserts">Desserts</option>
-                      <option value="beverages">Beverages</option>
-                    </select>
+                    <Select defaultValue="mains">
+                      <SelectTrigger className="w-full bg-background border-border rounded-none h-11 text-xs outline-none font-bold tracking-widest uppercase">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-none border-border">
+                        <SelectItem value="appetizers" className="text-[10px] uppercase tracking-widest">Appetizers</SelectItem>
+                        <SelectItem value="mains" className="text-[10px] uppercase tracking-widest">Mains</SelectItem>
+                        <SelectItem value="desserts" className="text-[10px] uppercase tracking-widest">Desserts</SelectItem>
+                        <SelectItem value="beverages" className="text-[10px] uppercase tracking-widest">Beverages</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Price (SAR)</Label>
