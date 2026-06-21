@@ -3,10 +3,10 @@
 
 import React from 'react';
 import { 
-  Users, 
   CalendarCheck, 
   Utensils, 
   TrendingUp, 
+  Users, 
   Bell, 
   ChevronRight,
   ArrowUpRight,
@@ -38,13 +38,13 @@ export default function AdminDashboard() {
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-3xl mb-2">Executive Overview</h1>
-          <p className="text-white/40 text-[10px] tracking-[0.3em] uppercase">Enterprise Command Center</p>
+          <p className="text-muted-foreground text-[10px] tracking-[0.3em] uppercase">Enterprise Command Center</p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button variant="outline" className="bronze-border text-[10px] uppercase tracking-widest px-6 h-12">
+          <Button variant="outline" className="bronze-border text-[10px] uppercase tracking-widest px-6 h-12 rounded-none">
             View Analytics
           </Button>
-          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center border border-primary/40 cursor-pointer hover:bg-primary hover:text-background transition-all">
+          <div className="w-12 h-12 bg-primary/10 flex items-center justify-center border border-primary/20 cursor-pointer hover:bg-primary hover:text-background transition-all">
             <Bell className="w-5 h-5" />
           </div>
         </div>
@@ -53,9 +53,9 @@ export default function AdminDashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, i) => (
-          <Card key={i} className="bg-card border-white/5 hover:border-primary/20 transition-all duration-300">
+          <Card key={i} className="bg-card border-border hover:border-primary/40 transition-all duration-500 rounded-none shadow-none">
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-[10px] font-body tracking-[0.2em] uppercase text-white/40">{stat.label}</CardTitle>
+              <CardTitle className="text-[10px] font-body tracking-[0.2em] uppercase text-muted-foreground">{stat.label}</CardTitle>
               <stat.icon className="w-4 h-4 text-primary" />
             </CardHeader>
             <CardContent>
@@ -77,35 +77,35 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Reservations List */}
         <div className="lg:col-span-2">
-          <Card className="bg-card border-white/5 h-full">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 px-8 py-6">
+          <Card className="bg-card border-border rounded-none shadow-none h-full">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border px-8 py-6">
               <CardTitle className="font-headline text-xl">Current Reservations</CardTitle>
               <Button variant="link" className="text-[10px] uppercase tracking-widest text-primary p-0 h-auto">View Calendar</Button>
             </CardHeader>
             <CardContent className="p-8">
               <div className="space-y-6">
                 {recentReservations.map((res) => (
-                  <div key={res.id} className="flex items-center justify-between p-4 bg-white/5 border border-white/5 rounded-lg group hover:border-primary/20 transition-all cursor-pointer">
+                  <div key={res.id} className="flex items-center justify-between p-4 bg-background border border-border group hover:border-primary/20 transition-all cursor-pointer">
                     <div className="flex items-center space-x-4">
-                      <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center font-headline text-secondary border border-secondary/20">{res.guest[0]}</div>
+                      <div className="w-10 h-10 bg-primary/10 flex items-center justify-center font-headline text-primary border border-primary/20">{res.guest[0]}</div>
                       <div>
                         <p className="font-headline text-sm">{res.guest}</p>
-                        <p className="text-[9px] text-white/40 tracking-widest uppercase">{res.guests} Guests • {res.time}</p>
+                        <p className="text-[9px] text-muted-foreground tracking-widest uppercase">{res.guests} Guests • {res.time}</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-4">
-                      <span className={`text-[8px] uppercase tracking-widest px-3 py-1 rounded-full border ${
+                      <span className={`text-[8px] uppercase tracking-widest px-3 py-1 rounded-none border ${
                         res.status === 'Arrived' ? 'border-primary text-primary bg-primary/5' : 
-                        res.status === 'Pending' ? 'border-orange-500 text-orange-500 bg-orange-500/5' : 'border-white/10 text-white/40 bg-white/5'
+                        res.status === 'Pending' ? 'border-orange-500 text-orange-500 bg-orange-500/5' : 'border-border text-muted-foreground bg-accent'
                       }`}>
                         {res.status}
                       </span>
-                      <ChevronRight className="w-4 h-4 text-white/10 group-hover:text-primary transition-colors" />
+                      <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
                     </div>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" className="w-full mt-8 border-white/10 text-[10px] tracking-widest uppercase h-12">
+              <Button variant="outline" className="w-full mt-8 border-border text-[10px] tracking-widest uppercase h-12 rounded-none">
                 Load More Reservations
               </Button>
             </CardContent>
@@ -114,36 +114,36 @@ export default function AdminDashboard() {
 
         {/* Inventory / Popularity */}
         <div className="space-y-8">
-          <Card className="bg-card border-white/5">
-            <CardHeader className="border-b border-white/5 px-8 py-6">
+          <Card className="bg-card border-border rounded-none shadow-none">
+            <CardHeader className="border-b border-border px-8 py-6">
               <CardTitle className="font-headline text-xl">Service Capacity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8 p-8">
               <div>
                 <div className="flex justify-between mb-3">
-                  <span className="text-[9px] uppercase tracking-widest text-white/60">Signature Mains</span>
+                  <span className="text-[9px] uppercase tracking-widest text-muted-foreground">Signature Mains</span>
                   <span className="text-[9px] text-primary font-bold">65%</span>
                 </div>
-                <Progress value={65} className="h-1 bg-white/5" />
+                <Progress value={65} className="h-1 bg-muted rounded-none" />
               </div>
               <div>
                 <div className="flex justify-between mb-3">
-                  <span className="text-[9px] uppercase tracking-widest text-white/60">VIP Lounges</span>
+                  <span className="text-[9px] uppercase tracking-widest text-muted-foreground">VIP Lounges</span>
                   <span className="text-[9px] text-primary font-bold">82%</span>
                 </div>
-                <Progress value={82} className="h-1 bg-white/5" />
+                <Progress value={82} className="h-1 bg-muted rounded-none" />
               </div>
               <div>
                 <div className="flex justify-between mb-3">
-                  <span className="text-[9px] uppercase tracking-widest text-white/60">Outdoor Terrace</span>
+                  <span className="text-[9px] uppercase tracking-widest text-muted-foreground">Outdoor Terrace</span>
                   <span className="text-[9px] text-primary font-bold">48%</span>
                 </div>
-                <Progress value={48} className="h-1 bg-white/5" />
+                <Progress value={48} className="h-1 bg-muted rounded-none" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-8 text-center relative overflow-hidden group">
+          <Card className="bg-primary/5 border-primary/20 p-8 text-center relative overflow-hidden group rounded-none shadow-none">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                <Sparkles className="w-16 h-16 text-primary" />
             </div>
@@ -152,10 +152,10 @@ export default function AdminDashboard() {
                 <span className="font-body text-[9px] tracking-[0.3em] uppercase text-primary font-bold">AI Tool Available</span>
                 <h4 className="font-headline text-xl mt-2 italic">Creative Menu Editor</h4>
               </div>
-              <p className="text-[11px] text-white/50 font-body leading-loose mb-8">
+              <p className="text-[11px] text-muted-foreground font-body leading-loose mb-8">
                 Generate poetic, luxury descriptions for seasonal specials using the Majesty AI engine.
               </p>
-              <Button className="w-full bg-primary text-background hover:bg-white transition-all text-[9px] tracking-widest uppercase h-14 font-bold">
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-[9px] tracking-widest uppercase h-14 font-bold rounded-none">
                 Open AI Generator
               </Button>
             </div>

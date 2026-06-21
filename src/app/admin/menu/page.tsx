@@ -62,45 +62,45 @@ export default function MenuManagement() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-3xl mb-1">Menu Management</h1>
-          <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase">Manage your culinary catalog</p>
+          <p className="text-muted-foreground text-[10px] tracking-[0.2em] uppercase">Manage your culinary catalog</p>
         </div>
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="bg-primary text-background hover:bg-white transition-all text-xs tracking-widest uppercase px-6">
+            <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-12">
               <Plus className="w-4 h-4 mr-2" /> Add New Dish
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-white/10 text-white max-w-2xl">
+          <DialogContent className="bg-card border-border text-foreground max-w-2xl rounded-none">
             <DialogHeader>
               <DialogTitle className="font-headline text-2xl">Add New Menu Item</DialogTitle>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-6 py-6">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-white/40">Item Name</Label>
-                  <Input className="bg-white/5 border-white/10" placeholder="e.g. Spiced Lobster" />
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Item Name</Label>
+                  <Input className="bg-background border-border rounded-none" placeholder="e.g. Spiced Lobster" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-white/40">Category</Label>
-                  <select className="w-full bg-white/5 border border-white/10 text-white h-10 px-3 rounded-md text-sm outline-none">
-                    <option className="bg-card">Appetizers</option>
-                    <option className="bg-card">Mains</option>
-                    <option className="bg-card">Desserts</option>
-                    <option className="bg-card">Beverages</option>
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category</Label>
+                  <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-sm outline-none">
+                    <option value="appetizers">Appetizers</option>
+                    <option value="mains">Mains</option>
+                    <option value="desserts">Desserts</option>
+                    <option value="beverages">Beverages</option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-white/40">Price (SAR)</Label>
-                  <Input className="bg-white/5 border-white/10" type="number" placeholder="250" />
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Price (SAR)</Label>
+                  <Input className="bg-background border-border rounded-none" type="number" placeholder="250" />
                 </div>
               </div>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <Label className="uppercase text-[9px] tracking-widest text-white/40">Description</Label>
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Description</Label>
                     <Button 
                       variant="ghost" 
-                      className="h-auto p-0 text-[9px] text-primary hover:text-white transition-colors"
+                      className="h-auto p-0 text-[9px] text-primary hover:text-foreground transition-colors"
                       onClick={handleAiGenerate}
                       disabled={isGenerating || !keywords}
                     >
@@ -111,23 +111,23 @@ export default function MenuManagement() {
                   <Textarea 
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="bg-white/5 border-white/10 min-h-[120px] text-xs leading-relaxed" 
+                    className="bg-background border-border rounded-none min-h-[120px] text-xs leading-relaxed" 
                     placeholder="Describe the masterpiece..." 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-white/40">AI Keywords (Comma separated)</Label>
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">AI Keywords (Comma separated)</Label>
                   <Input 
                     value={keywords}
                     onChange={(e) => setKeywords(e.target.value)}
-                    className="bg-white/5 border-white/10 text-xs" 
+                    className="bg-background border-border rounded-none text-xs" 
                     placeholder="lobster, saffron, butter, luxury" 
                   />
                 </div>
               </div>
             </div>
             <DialogFooter>
-              <Button className="w-full bg-primary text-background tracking-widest uppercase text-xs font-bold py-6">
+              <Button className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-6 rounded-none">
                 Save Item
               </Button>
             </DialogFooter>
@@ -135,37 +135,37 @@ export default function MenuManagement() {
         </Dialog>
       </div>
 
-      <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
+      <div className="bg-card border border-border rounded-none overflow-hidden shadow-none">
         <Table>
-          <TableHeader className="bg-white/5">
-            <TableRow className="border-white/5">
-              <TableHead className="text-[10px] uppercase tracking-widest text-white/40 pl-8">Item Name</TableHead>
-              <TableHead className="text-[10px] uppercase tracking-widest text-white/40">Category</TableHead>
-              <TableHead className="text-[10px] uppercase tracking-widest text-white/40">Price</TableHead>
-              <TableHead className="text-[10px] uppercase tracking-widest text-white/40">Status</TableHead>
-              <TableHead className="text-[10px] uppercase tracking-widest text-white/40 text-right pr-8">Actions</TableHead>
+          <TableHeader className="bg-accent/50">
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground pl-8">Item Name</TableHead>
+              <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">Category</TableHead>
+              <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">Price</TableHead>
+              <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">Status</TableHead>
+              <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground text-right pr-8">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {mockMenu.map((item) => (
-              <TableRow key={item.id} className="border-white/5 group hover:bg-white/[0.02] transition-colors">
+              <TableRow key={item.id} className="border-border group hover:bg-accent/30 transition-colors">
                 <TableCell className="font-headline text-sm pl-8">{item.name}</TableCell>
-                <TableCell className="text-xs text-white/60 tracking-widest uppercase">{item.category}</TableCell>
+                <TableCell className="text-xs text-muted-foreground tracking-widest uppercase">{item.category}</TableCell>
                 <TableCell className="text-xs font-bold gold-text">{item.price}</TableCell>
                 <TableCell>
                   <span className={cn(
-                    "text-[9px] uppercase tracking-[0.2em] px-2 py-1 rounded-full border",
-                    item.status === 'Active' ? 'border-primary/20 text-primary bg-primary/5' : 'border-white/10 text-white/40 bg-white/5'
+                    "text-[9px] uppercase tracking-[0.2em] px-2 py-1 border rounded-none",
+                    item.status === 'Active' ? 'border-primary/20 text-primary bg-primary/5' : 'border-border text-muted-foreground bg-accent'
                   )}>
                     {item.status}
                   </span>
                 </TableCell>
                 <TableCell className="text-right pr-8">
                   <div className="flex items-center justify-end space-x-2">
-                    <Button variant="ghost" size="icon" className="w-8 h-8 text-white/20 hover:text-white transition-colors">
+                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground/30 hover:text-primary transition-colors">
                       <Edit className="w-3.5 h-3.5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="w-8 h-8 text-white/20 hover:text-destructive transition-colors">
+                    <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground/30 hover:text-destructive transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
