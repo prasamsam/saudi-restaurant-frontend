@@ -19,7 +19,10 @@ import {
   Twitter,
   Facebook,
   Linkedin,
-  Share2
+  Share2,
+  Plus,
+  Trash2,
+  Link as LinkIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,6 +42,12 @@ import {
 import ReactCrop, { centerCrop, makeAspectCrop, Crop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 
+interface CustomSocial {
+  id: string;
+  platform: string;
+  url: string;
+}
+
 export default function SettingsPage() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -50,6 +59,9 @@ export default function SettingsPage() {
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
+
+  // Dynamic Socials State
+  const [customSocials, setCustomSocials] = useState<CustomSocial[]>([]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -81,6 +93,18 @@ export default function SettingsPage() {
     setRotation(0);
     setAspect(1);
     setCrop(undefined);
+  };
+
+  const addCustomSocial = () => {
+    setCustomSocials([...customSocials, { id: Math.random().toString(), platform: '', url: '' }]);
+  };
+
+  const removeCustomSocial = (id: string) => {
+    setCustomSocials(customSocials.filter(s => s.id !== id));
+  };
+
+  const updateCustomSocial = (id: string, field: keyof CustomSocial, value: string) => {
+    setCustomSocials(customSocials.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
 
   return (
@@ -156,7 +180,6 @@ export default function SettingsPage() {
                   )}
                 </div>
 
-                {/* Manual Visual Controls */}
                 {logoPreview && (
                   <div className="p-5 bg-accent/5 border border-border space-y-5">
                     <div className="flex items-center justify-between border-b border-border pb-2">
@@ -168,7 +191,6 @@ export default function SettingsPage() {
                     </div>
 
                     <div className="space-y-4">
-                      {/* Format Selector */}
                       <div className="space-y-2">
                          <div className="flex items-center text-[7px] uppercase tracking-widest text-muted-foreground mb-1">
                             <CropIcon className="w-2.5 h-2.5 mr-2" /> Format
@@ -246,39 +268,83 @@ export default function SettingsPage() {
 
         {/* Social Media Presence */}
         <Card className="bg-card border-border rounded-none shadow-none">
-          <CardHeader className="p-8 border-b border-border">
-            <div className="flex items-center space-x-4 mb-2">
-              <Share2 className="w-5 h-5 text-primary" />
-              <CardTitle className="font-headline text-2xl">Social Media Presence</CardTitle>
+          <CardHeader className="p-8 border-b border-border flex flex-row items-center justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center space-x-4">
+                <Share2 className="w-5 h-5 text-primary" />
+                <CardTitle className="font-headline text-2xl">Social Media Presence</CardTitle>
+              </div>
+              <CardDescription className="text-[10px] uppercase tracking-widest">Manage your establishment's digital footprint</CardDescription>
             </div>
-            <CardDescription className="text-[10px] uppercase tracking-widest">Manage your establishment's digital footprint</CardDescription>
+            <Button 
+              variant="outline" 
+              onClick={addCustomSocial}
+              className="border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground text-[9px] uppercase tracking-widest h-9 rounded-none font-bold"
+            >
+              <Plus className="w-3 h-3 mr-2" /> Add Platform
+            </Button>
           </CardHeader>
           <CardContent className="p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Primary Socials */}
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
                   <Instagram className="w-3.5 h-3.5 mr-2 text-primary" /> Instagram
                 </Label>
-                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://instagram.com/majestybistro" defaultValue="https://instagram.com/majestybistro" />
+                <Input className="bg-background border-border rounded-none h-12 text-xs" defaultValue="https://instagram.com/majestybistro" />
               </div>
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
                   <Twitter className="w-3.5 h-3.5 mr-2 text-primary" /> X / Twitter
                 </Label>
-                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://x.com/majestybistro" defaultValue="https://x.com/majestybistro" />
+                <Input className="bg-background border-border rounded-none h-12 text-xs" defaultValue="https://x.com/majestybistro" />
               </div>
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
                   <Facebook className="w-3.5 h-3.5 mr-2 text-primary" /> Facebook
                 </Label>
-                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://facebook.com/majestybistro" defaultValue="https://facebook.com/majestybistro" />
+                <Input className="bg-background border-border rounded-none h-12 text-xs" defaultValue="https://facebook.com/majestybistro" />
               </div>
               <div className="space-y-3">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
                   <Linkedin className="w-3.5 h-3.5 mr-2 text-primary" /> LinkedIn
                 </Label>
-                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://linkedin.com/company/majestybistro" />
+                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://linkedin.com/company/..." />
               </div>
+
+              {/* Custom Socials */}
+              {customSocials.map((social) => (
+                <div key={social.id} className="space-y-3 p-4 bg-accent/5 border border-border group relative">
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
+                      <LinkIcon className="w-3.5 h-3.5 mr-2 text-primary" /> 
+                      {social.platform || "New Channel"}
+                    </Label>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => removeCustomSocial(social.id)}
+                      className="w-6 h-6 text-muted-foreground/30 hover:text-destructive"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                  <div className="space-y-3">
+                    <Input 
+                      placeholder="Platform Name (e.g. TikTok)" 
+                      value={social.platform}
+                      onChange={(e) => updateCustomSocial(social.id, 'platform', e.target.value)}
+                      className="bg-background border-border rounded-none h-9 text-[10px] uppercase tracking-widest"
+                    />
+                    <Input 
+                      placeholder="Channel URL or Handle" 
+                      value={social.url}
+                      onChange={(e) => updateCustomSocial(social.id, 'url', e.target.value)}
+                      className="bg-background border-border rounded-none h-9 text-[10px]"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
