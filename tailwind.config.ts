@@ -11,8 +11,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'Manrope', 'sans-serif'],
-        headline: ['Playfair Display', 'Cormorant Garamond', 'serif'],
+        body: ['Plus Jakarta Sans', 'sans-serif'],
+        headline: ['Cormorant Garamond', 'serif'],
+        accent: ['Montserrat', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {

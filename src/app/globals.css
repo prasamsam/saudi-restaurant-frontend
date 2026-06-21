@@ -60,7 +60,7 @@
     @apply bg-background text-foreground font-body antialiased transition-colors duration-300;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline uppercase tracking-[0.2em];
+    @apply font-headline lowercase tracking-wide;
   }
 }
 
@@ -78,6 +78,10 @@
 
 .nav-blur {
   @apply backdrop-blur-xl bg-background/70;
+}
+
+.tracking-ultra {
+  @apply tracking-[0.4em] font-accent uppercase;
 }
 
 /* Custom Scrollbar for Luxury Feel */
