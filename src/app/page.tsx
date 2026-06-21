@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/sections/Hero';
@@ -22,18 +21,18 @@ export default function Home() {
               alt="The Chef"
               className="w-full h-full object-cover relative z-10"
             />
-            <div className="absolute -bottom-10 -right-10 bg-card p-12 max-w-xs z-20 border border-white/5 hidden lg:block">
-              <p className="font-headline text-lg italic text-white/80">"Cooking is a language that speaks to the soul. We translate tradition into modern luxury."</p>
+            <div className="absolute -bottom-10 -right-10 bg-card p-12 max-w-xs z-20 border border-border hidden lg:block">
+              <p className="font-headline text-lg italic text-foreground/80">"Cooking is a language that speaks to the soul. We translate tradition into modern luxury."</p>
               <p className="mt-4 font-body text-[10px] tracking-[0.2em] uppercase text-primary">— Chef Al-Faisal</p>
             </div>
           </div>
           <div className="flex flex-col">
             <span className="font-body text-xs tracking-[0.6em] text-primary uppercase mb-6 block">Our Legacy</span>
             <h2 className="font-headline text-4xl lg:text-6xl mb-10 leading-tight">Tradition Reimagined <br />Through Elegance</h2>
-            <p className="text-white/60 font-body leading-loose mb-10">
+            <p className="text-muted-foreground font-body leading-loose mb-10">
               Located in the vibrant heart of Saudi Arabia, Majesty Bistro is more than just a restaurant. It is a sanctuary of culinary storytelling, where ancient Arabian spices meet contemporary global techniques.
             </p>
-            <p className="text-white/60 font-body leading-loose mb-12">
+            <p className="text-muted-foreground font-body leading-loose mb-12">
               Our vision is to elevate the hospitality experience, creating a space where every guest feels like royalty. From our meticulously sourced ingredients to our bespoke interior design, every detail is a testament to our commitment to perfection.
             </p>
             <div>
@@ -60,8 +59,8 @@ export default function Home() {
         </div>
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
           <h2 className="font-headline text-4xl lg:text-7xl mb-12">An Unforgettable <br />Evening Awaits</h2>
-          <p className="text-white/60 font-body tracking-widest text-sm uppercase mb-16">Reservations Recommended for VIP Lounges</p>
-          <button className="bg-primary text-background px-16 py-8 text-xs tracking-[0.4em] font-bold uppercase hover:bg-white hover:text-background transition-all duration-500">
+          <p className="text-muted-foreground font-body tracking-widest text-sm uppercase mb-16">Reservations Recommended for VIP Lounges</p>
+          <button className="bg-primary text-primary-foreground px-16 py-8 text-xs tracking-[0.4em] font-bold uppercase hover:bg-foreground hover:text-background transition-all duration-500">
             Secure Your Table
           </button>
         </div>
