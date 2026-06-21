@@ -4,15 +4,13 @@ import React, { useState } from 'react';
 import { 
   Calendar, 
   Users, 
-  MapPin, 
-  CheckCircle2, 
-  Clock,
-  MoreVertical,
-  Plus,
-  Edit2,
-  Trash2,
-  Tag,
-  Info
+  Tag, 
+  Plus, 
+  Edit2, 
+  Trash2, 
+  Settings2,
+  CheckCircle2,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,8 +41,12 @@ const initialEvents = [
   { id: 4, name: "Riyadh Tech Night", date: "2024-12-15", guests: 80, status: "Inquiry", type: "Corporate", description: "Networking event for regional startups." },
 ];
 
+const defaultCategories = ["Corporate", "Government", "Social", "Diplomatic", "Wedding"];
+
 export default function EventsCMS() {
   const [events, setEvents] = useState(initialEvents);
+  const [categories, setCategories] = useState(defaultCategories);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<any>(null);
 
@@ -79,6 +81,17 @@ export default function EventsCMS() {
     setEvents(events.filter(ev => ev.id !== id));
   };
 
+  const addCategory = () => {
+    if (newCategoryName && !categories.includes(newCategoryName)) {
+      setCategories([...categories, newCategoryName]);
+      setNewCategoryName("");
+    }
+  };
+
+  const removeCategory = (cat: string) => {
+    setCategories(categories.filter(c => c !== cat));
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -87,81 +100,126 @@ export default function EventsCMS() {
           <p className="text-muted-foreground text-[10px] tracking-[0.2em] uppercase">Private & Corporate Bookings</p>
         </div>
         
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) setEditingEvent(null);
-        }}>
-          <DialogTrigger asChild>
-            <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-11 font-bold">
-              <Plus className="w-4 h-4 mr-2" /> New Event Entry
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="bg-card border-border text-foreground rounded-none max-w-2xl overflow-y-auto max-h-[90vh]">
-            <DialogHeader>
-              <DialogTitle className="font-headline text-2xl">{editingEvent ? 'Edit Event Brief' : 'New Event Entry'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSaveEvent} className="space-y-8 py-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Event Name</Label>
-                    <Input name="name" defaultValue={editingEvent?.name} required className="bg-background border-border rounded-none h-11" placeholder="e.g. Royal Anniversary Gala" />
+        <div className="flex items-center space-x-3">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="border-border text-[10px] tracking-widest uppercase px-6 rounded-none h-11 font-bold">
+                <Settings2 className="w-4 h-4 mr-2" /> Categories
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-card border-border rounded-none max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-headline text-2xl">Event Categories</DialogTitle>
+              </DialogHeader>
+              <div className="py-6 space-y-6">
+                <div className="flex space-x-2">
+                  <Input 
+                    value={newCategoryName} 
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="New event category..." 
+                    className="bg-background border-border rounded-none text-xs"
+                  />
+                  <Button onClick={addCategory} className="bg-primary text-primary-foreground rounded-none px-4">
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                  {categories.map((cat) => (
+                    <div key={cat} className="flex items-center justify-between p-3 bg-accent/20 border border-border group">
+                      <div className="flex items-center">
+                        <Tag className="w-3 h-3 mr-3 text-primary" />
+                        <span className="text-[10px] uppercase tracking-widest font-bold">{cat}</span>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="w-6 h-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                        onClick={() => removeCategory(cat)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) setEditingEvent(null);
+          }}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-11 font-bold">
+                <Plus className="w-4 h-4 mr-2" /> New Event Entry
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-2xl overflow-y-auto max-h-[90vh]">
+              <DialogHeader>
+                <DialogTitle className="font-headline text-2xl">{editingEvent ? 'Edit Event Brief' : 'New Event Entry'}</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSaveEvent} className="space-y-8 py-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Event Name</Label>
+                      <Input name="name" defaultValue={editingEvent?.name} required className="bg-background border-border rounded-none h-11" placeholder="e.g. Royal Anniversary Gala" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category Type</Label>
+                      <Select name="type" defaultValue={editingEvent?.type || categories[0]}>
+                        <SelectTrigger className="w-full bg-background border-border rounded-none h-11 text-xs uppercase tracking-widest font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-none border-border">
+                          {categories.map((cat) => (
+                            <SelectItem key={cat} value={cat} className="text-[10px] uppercase tracking-widest">{cat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Capacity (Guests)</Label>
+                      <Input name="guests" type="number" defaultValue={editingEvent?.guests} required className="bg-background border-border rounded-none h-11" placeholder="0" />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category Type</Label>
-                    <Select name="type" defaultValue={editingEvent?.type || "Corporate"}>
-                      <SelectTrigger className="w-full bg-background border-border rounded-none h-11 text-xs uppercase tracking-widest font-bold">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-none border-border">
-                        <SelectItem value="Corporate" className="text-[10px] uppercase tracking-widest">Corporate</SelectItem>
-                        <SelectItem value="Government" className="text-[10px] uppercase tracking-widest">Government</SelectItem>
-                        <SelectItem value="Social" className="text-[10px] uppercase tracking-widest">Social / Private</SelectItem>
-                        <SelectItem value="Diplomatic" className="text-[10px] uppercase tracking-widest">Diplomatic</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Capacity (Guests)</Label>
-                    <Input name="guests" type="number" defaultValue={editingEvent?.guests} required className="bg-background border-border rounded-none h-11" placeholder="0" />
+
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Event Date</Label>
+                      <Input name="date" type="date" defaultValue={editingEvent?.date} required className="bg-background border-border rounded-none h-11" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Operational Status</Label>
+                      <Select name="status" defaultValue={editingEvent?.status || "Pending"}>
+                        <SelectTrigger className="w-full bg-background border-border rounded-none h-11 text-xs uppercase tracking-widest font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-none border-border">
+                          <SelectItem value="Inquiry" className="text-[10px] uppercase tracking-widest">Inquiry</SelectItem>
+                          <SelectItem value="Planned" className="text-[10px] uppercase tracking-widest">Planned</SelectItem>
+                          <SelectItem value="Pending" className="text-[10px] uppercase tracking-widest">Pending</SelectItem>
+                          <SelectItem value="Confirmed" className="text-[10px] uppercase tracking-widest">Confirmed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Event Date</Label>
-                    <Input name="date" type="date" defaultValue={editingEvent?.date} required className="bg-background border-border rounded-none h-11" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Operational Status</Label>
-                    <Select name="status" defaultValue={editingEvent?.status || "Pending"}>
-                      <SelectTrigger className="w-full bg-background border-border rounded-none h-11 text-xs uppercase tracking-widest font-bold">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-none border-border">
-                        <SelectItem value="Inquiry" className="text-[10px] uppercase tracking-widest">Inquiry</SelectItem>
-                        <SelectItem value="Planned" className="text-[10px] uppercase tracking-widest">Planned</SelectItem>
-                        <SelectItem value="Pending" className="text-[10px] uppercase tracking-widest">Pending</SelectItem>
-                        <SelectItem value="Confirmed" className="text-[10px] uppercase tracking-widest">Confirmed</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="space-y-2">
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Executive Briefing (Notes)</Label>
+                  <Textarea name="description" defaultValue={editingEvent?.description} className="bg-background border-border rounded-none min-h-[120px] text-xs leading-relaxed" placeholder="Add detailed requirements or special requests..." />
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Executive Briefing (Notes)</Label>
-                <Textarea name="description" defaultValue={editingEvent?.description} className="bg-background border-border rounded-none min-h-[120px] text-xs leading-relaxed" placeholder="Add detailed requirements or special requests..." />
-              </div>
-
-              <DialogFooter className="pt-6 border-t border-border">
-                <Button type="submit" className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-7 rounded-none">
-                  {editingEvent ? 'Finalize Changes' : 'Record Event Entry'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter className="pt-6 border-t border-border">
+                  <Button type="submit" className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-7 rounded-none">
+                    {editingEvent ? 'Finalize Changes' : 'Record Event Entry'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
