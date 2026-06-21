@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -22,7 +23,11 @@ import {
   Share2,
   Plus,
   Trash2,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Video,
+  Camera,
+  MessageCircle,
+  Music2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,6 +51,7 @@ interface CustomSocial {
   id: string;
   platform: string;
   url: string;
+  iconType: 'link' | 'video' | 'camera' | 'message' | 'music';
 }
 
 export default function SettingsPage() {
@@ -96,7 +102,12 @@ export default function SettingsPage() {
   };
 
   const addCustomSocial = () => {
-    setCustomSocials([...customSocials, { id: Math.random().toString(), platform: '', url: '' }]);
+    setCustomSocials([...customSocials, { 
+      id: Math.random().toString(), 
+      platform: '', 
+      url: '', 
+      iconType: 'link' 
+    }]);
   };
 
   const removeCustomSocial = (id: string) => {
@@ -105,6 +116,16 @@ export default function SettingsPage() {
 
   const updateCustomSocial = (id: string, field: keyof CustomSocial, value: string) => {
     setCustomSocials(customSocials.map(s => s.id === id ? { ...s, [field]: value } : s));
+  };
+
+  const getIconForType = (type: CustomSocial['iconType']) => {
+    switch (type) {
+      case 'video': return <Video className="w-3.5 h-3.5 mr-2 text-primary" />;
+      case 'camera': return <Camera className="w-3.5 h-3.5 mr-2 text-primary" />;
+      case 'message': return <MessageCircle className="w-3.5 h-3.5 mr-2 text-primary" />;
+      case 'music': return <Music2 className="w-3.5 h-3.5 mr-2 text-primary" />;
+      default: return <LinkIcon className="w-3.5 h-3.5 mr-2 text-primary" />;
+    }
   };
 
   return (
@@ -157,13 +178,27 @@ export default function SettingsPage() {
                         </ReactCrop>
                       </div>
                       <div className="mt-4 flex space-x-2">
+                        <div className="relative">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="rounded-none h-8 text-[8px] uppercase tracking-widest border-primary/20 text-primary"
+                          >
+                            <Upload className="w-3 h-3 mr-2" /> Replace Asset
+                            <input 
+                              type="file" 
+                              className="absolute inset-0 opacity-0 cursor-pointer" 
+                              onChange={handleFileChange}
+                            />
+                          </Button>
+                        </div>
                         <Button 
                           variant="destructive" 
                           size="sm" 
                           className="rounded-none h-8 text-[8px] uppercase tracking-widest"
                           onClick={() => setLogoPreview(null)}
                         >
-                          <X className="w-3 h-3 mr-2" /> Remove Asset
+                          <X className="w-3 h-3 mr-2" /> Remove
                         </Button>
                       </div>
                     </div>
@@ -261,6 +296,10 @@ export default function SettingsPage() {
                   <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Tax Registration Number (TRN)</Label>
                   <Input className="bg-background border-border rounded-none h-12" defaultValue="123-4567-890-SA" />
                 </div>
+                <div className="space-y-3">
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Business Registration Code</Label>
+                  <Input className="bg-background border-border rounded-none h-12" placeholder="e.g. CR-1010-998877" />
+                </div>
               </div>
             </div>
           </CardContent>
@@ -314,12 +353,14 @@ export default function SettingsPage() {
 
               {/* Custom Socials */}
               {customSocials.map((social) => (
-                <div key={social.id} className="space-y-3 p-4 bg-accent/5 border border-border group relative">
+                <div key={social.id} className="space-y-4 p-5 bg-accent/5 border border-border group relative">
                   <div className="flex items-center justify-between mb-2">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
-                      <LinkIcon className="w-3.5 h-3.5 mr-2 text-primary" /> 
-                      {social.platform || "New Channel"}
-                    </Label>
+                    <div className="flex items-center">
+                      {getIconForType(social.iconType)}
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">
+                        {social.platform || "New Channel"}
+                      </Label>
+                    </div>
                     <Button 
                       variant="ghost" 
                       size="icon" 
@@ -329,18 +370,42 @@ export default function SettingsPage() {
                       <Trash2 className="w-3 h-3" />
                     </Button>
                   </div>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[8px] uppercase tracking-[0.2em] text-muted-foreground/50">Platform Name</Label>
+                      <Input 
+                        placeholder="e.g. TikTok" 
+                        value={social.platform}
+                        onChange={(e) => updateCustomSocial(social.id, 'platform', e.target.value)}
+                        className="bg-background border-border rounded-none h-10 text-[10px] uppercase tracking-widest"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[8px] uppercase tracking-[0.2em] text-muted-foreground/50">Channel Category</Label>
+                      <Select 
+                        value={social.iconType} 
+                        onValueChange={(val) => updateCustomSocial(social.id, 'iconType', val)}
+                      >
+                        <SelectTrigger className="bg-background border-border rounded-none h-10 text-[10px] uppercase tracking-widest">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-none border-border">
+                          <SelectItem value="link" className="text-[9px] uppercase tracking-widest">General Link</SelectItem>
+                          <SelectItem value="video" className="text-[9px] uppercase tracking-widest">Video / Reels</SelectItem>
+                          <SelectItem value="camera" className="text-[9px] uppercase tracking-widest">Photo / Visual</SelectItem>
+                          <SelectItem value="message" className="text-[9px] uppercase tracking-widest">Messaging</SelectItem>
+                          <SelectItem value="music" className="text-[9px] uppercase tracking-widest">Audio / Beats</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[8px] uppercase tracking-[0.2em] text-muted-foreground/50">Digital Address (URL)</Label>
                     <Input 
-                      placeholder="Platform Name (e.g. TikTok)" 
-                      value={social.platform}
-                      onChange={(e) => updateCustomSocial(social.id, 'platform', e.target.value)}
-                      className="bg-background border-border rounded-none h-9 text-[10px] uppercase tracking-widest"
-                    />
-                    <Input 
-                      placeholder="Channel URL or Handle" 
+                      placeholder="https://..." 
                       value={social.url}
                       onChange={(e) => updateCustomSocial(social.id, 'url', e.target.value)}
-                      className="bg-background border-border rounded-none h-9 text-[10px]"
+                      className="bg-background border-border rounded-none h-10 text-[10px]"
                     />
                   </div>
                 </div>
