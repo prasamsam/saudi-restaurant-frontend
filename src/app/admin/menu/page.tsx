@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useCallback } from 'react';
@@ -15,7 +14,8 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
-  Crop as CropIcon
+  Crop as CropIcon,
+  RotateCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,6 +65,7 @@ export default function MenuManagement() {
   // Visual Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
@@ -104,6 +105,7 @@ export default function MenuManagement() {
     setContrast(100);
     setSaturation(100);
     setZoom(1);
+    setRotation(0);
     setAspect(1);
     setCrop({ x: 0, y: 0 });
   };
@@ -117,11 +119,11 @@ export default function MenuManagement() {
         </div>
         <Dialog onOpenChange={(open) => !open && setPreviewImage(null)}>
           <DialogTrigger asChild>
-            <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-12">
+            <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-12 font-bold">
               <Plus className="w-4 h-4 mr-2" /> Add New Dish
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-border text-foreground max-w-6xl rounded-none">
+          <DialogContent className="bg-card border-border text-foreground max-w-6xl rounded-none overflow-y-auto max-h-[90vh]">
             <DialogHeader>
               <DialogTitle className="font-headline text-2xl">Add New Menu Item</DialogTitle>
             </DialogHeader>
@@ -137,10 +139,12 @@ export default function MenuManagement() {
                             image={previewImage}
                             crop={crop}
                             zoom={zoom}
+                            rotation={rotation}
                             aspect={aspect}
                             onCropChange={setCrop}
                             onCropComplete={onCropComplete}
                             onZoomChange={setZoom}
+                            onRotationChange={setRotation}
                           />
                        </div>
                      ) : (
@@ -170,10 +174,9 @@ export default function MenuManagement() {
                     </div>
 
                     <div className="space-y-5">
-                      {/* Aspect Ratio Selector */}
                       <div className="space-y-2">
                         <Label className="text-[8px] uppercase tracking-widest text-muted-foreground font-bold flex items-center">
-                           <CropIcon className="w-3 h-3 mr-2" /> Crop Preset
+                           <CropIcon className="w-3 h-3 mr-2" /> Format Selection
                         </Label>
                         <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
                            <SelectTrigger className="w-full h-9 text-[10px] uppercase tracking-widest rounded-none border-border">
@@ -183,25 +186,35 @@ export default function MenuManagement() {
                               <SelectItem value="1" className="text-[10px] uppercase tracking-widest">1:1 Square</SelectItem>
                               <SelectItem value="1.3333333333333333" className="text-[10px] uppercase tracking-widest">4:3 Photo</SelectItem>
                               <SelectItem value="1.7777777777777777" className="text-[10px] uppercase tracking-widest">16:9 Banner</SelectItem>
-                              <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Crop</SelectItem>
+                              <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Style</SelectItem>
                            </SelectContent>
                         </Select>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-6">
+                      <div className="space-y-4">
                         <div className="space-y-2">
                           <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
-                            <span>Brightness</span>
-                            <span className="text-primary font-bold">{brightness}%</span>
+                            <span className="flex items-center"><RotateCw className="w-2.5 h-2.5 mr-1" /> Rotation</span>
+                            <span className="text-primary font-bold">{rotation}°</span>
                           </div>
-                          <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
+                          <Slider value={[rotation]} min={0} max={360} step={1} onValueChange={([v]) => setRotation(v)} />
                         </div>
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
-                            <span>Contrast</span>
-                            <span className="text-primary font-bold">{contrast}%</span>
+                        
+                        <div className="grid grid-cols-2 gap-6">
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
+                              <span>Brightness</span>
+                              <span className="text-primary font-bold">{brightness}%</span>
+                            </div>
+                            <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
                           </div>
-                          <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-[8px] uppercase tracking-widest text-muted-foreground">
+                              <span>Contrast</span>
+                              <span className="text-primary font-bold">{contrast}%</span>
+                            </div>
+                            <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                          </div>
                         </div>
                       </div>
 

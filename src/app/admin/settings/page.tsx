@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useCallback } from 'react';
@@ -18,7 +17,8 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
-  Crop as CropIcon
+  Crop as CropIcon,
+  RotateCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,6 +43,7 @@ export default function SettingsPage() {
   // Manual Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
@@ -69,6 +70,7 @@ export default function SettingsPage() {
     setContrast(100);
     setSaturation(100);
     setZoom(1);
+    setRotation(0);
     setAspect(1);
     setCrop({ x: 0, y: 0 });
   };
@@ -99,17 +101,19 @@ export default function SettingsPage() {
             <div className="flex flex-col lg:flex-row items-start gap-12">
               <div className="space-y-6 w-full lg:w-80">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Official Logo</Label>
-                <div className="w-full aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group overflow-hidden">
+                <div className="w-full aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group overflow-hidden h-[300px]">
                   {logoPreview ? (
                     <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
                       <Cropper
                         image={logoPreview}
                         crop={crop}
                         zoom={zoom}
+                        rotation={rotation}
                         aspect={aspect}
                         onCropChange={setCrop}
                         onCropComplete={onCropComplete}
                         onZoomChange={setZoom}
+                        onRotationChange={setRotation}
                       />
                       <div className="absolute top-2 right-2 z-10">
                         <Button 
@@ -141,13 +145,13 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between border-b border-border pb-2">
                       <div className="flex items-center space-x-2">
                         <SlidersHorizontal className="w-3 h-3 text-primary" />
-                        <span className="text-[8px] uppercase tracking-widest text-primary font-bold">Refine Visual</span>
+                        <span className="text-[8px] uppercase tracking-widest text-primary font-bold">Visual Refiner</span>
                       </div>
                       <Button variant="ghost" size="sm" onClick={resetVisuals} className="h-5 text-[7px] uppercase font-bold">Reset</Button>
                     </div>
 
                     <div className="space-y-4">
-                      {/* Aspect Selector */}
+                      {/* Format Selector */}
                       <div className="space-y-2">
                          <div className="flex items-center text-[7px] uppercase tracking-widest text-muted-foreground mb-1">
                             <CropIcon className="w-2.5 h-2.5 mr-2" /> Format
@@ -165,20 +169,30 @@ export default function SettingsPage() {
                         </Select>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-3">
                         <div className="space-y-1">
                           <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
-                            <span>Brightness</span>
-                            <span className="text-primary font-bold">{brightness}%</span>
+                            <span className="flex items-center"><RotateCw className="w-2.5 h-2.5 mr-1" /> Rotation</span>
+                            <span className="text-primary font-bold">{rotation}°</span>
                           </div>
-                          <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
+                          <Slider value={[rotation]} min={0} max={360} step={1} onValueChange={([v]) => setRotation(v)} />
                         </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
-                            <span>Contrast</span>
-                            <span className="text-primary font-bold">{contrast}%</span>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
+                              <span>Brightness</span>
+                              <span className="text-primary font-bold">{brightness}%</span>
+                            </div>
+                            <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
                           </div>
-                          <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                          <div className="space-y-1">
+                            <div className="flex justify-between text-[7px] uppercase tracking-widest text-muted-foreground">
+                              <span>Contrast</span>
+                              <span className="text-primary font-bold">{contrast}%</span>
+                            </div>
+                            <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
+                          </div>
                         </div>
                       </div>
 

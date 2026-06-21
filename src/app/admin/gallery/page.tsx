@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useCallback } from 'react';
@@ -17,7 +16,8 @@ import {
   Minimize2,
   RotateCcw,
   SlidersHorizontal,
-  Crop as CropIcon
+  Crop as CropIcon,
+  RotateCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -59,6 +59,7 @@ export default function GalleryCMS() {
   // Editor State
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(16 / 9);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
@@ -85,6 +86,7 @@ export default function GalleryCMS() {
     setContrast(100);
     setSaturation(100);
     setZoom(1);
+    setRotation(0);
     setCrop({ x: 0, y: 0 });
     setAspect(16 / 9);
   };
@@ -117,15 +119,15 @@ export default function GalleryCMS() {
           </div>
           <Dialog onOpenChange={(open) => !open && setPreviewImage(null)}>
             <DialogTrigger asChild>
-              <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-11">
+              <Button className="bg-primary text-primary-foreground hover:bg-foreground hover:text-background transition-all text-xs tracking-widest uppercase px-6 rounded-none h-11 font-bold">
                 <Plus className="w-4 h-4 mr-2" /> Upload Image
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-5xl">
+            <DialogContent className="bg-card border-border text-foreground rounded-none max-w-5xl overflow-y-auto max-h-[90vh]">
               <DialogHeader>
                 <DialogTitle className="font-headline text-2xl">Upload Visual Asset</DialogTitle>
               </DialogHeader>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-4">
                 {/* Manual Editor Area */}
                 <div className="lg:col-span-7 space-y-6">
                   <div className="relative aspect-video bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[450px]">
@@ -135,10 +137,12 @@ export default function GalleryCMS() {
                           image={previewImage}
                           crop={crop}
                           zoom={zoom}
+                          rotation={rotation}
                           aspect={aspect}
                           onCropChange={setCrop}
                           onCropComplete={onCropComplete}
                           onZoomChange={setZoom}
+                          onRotationChange={setRotation}
                         />
                       </div>
                     ) : (
@@ -155,46 +159,58 @@ export default function GalleryCMS() {
                   </div>
 
                   {previewImage && (
-                    <div className="flex items-center justify-between px-4 py-2 bg-accent/20 border border-border">
-                      <div className="flex items-center space-x-6">
-                        <div className="flex items-center space-x-2">
-                          <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
-                          <span className="text-[10px] uppercase tracking-widest font-bold w-12 text-center">{Math.round(zoom * 100)}%</span>
-                          <Button variant="ghost" size="icon" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between px-4 py-3 bg-accent/20 border border-border">
+                        <div className="flex items-center space-x-6">
+                          <div className="flex items-center space-x-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
+                            <span className="text-[10px] uppercase tracking-widest font-bold w-12 text-center">{Math.round(zoom * 100)}%</span>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
+                          </div>
+                          <div className="h-6 w-[1px] bg-border" />
+                          <div className="flex items-center space-x-3">
+                             <CropIcon className="w-4 h-4 text-primary" />
+                             <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                                <SelectTrigger className="w-32 h-8 text-[10px] uppercase tracking-widest rounded-none border-border">
+                                  <SelectValue placeholder="Aspect Ratio" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-none border-border">
+                                  <SelectItem value="1.7777777777777777" className="text-[10px] uppercase tracking-widest">16:9 Cinema</SelectItem>
+                                  <SelectItem value="1" className="text-[10px] uppercase tracking-widest">1:1 Square</SelectItem>
+                                  <SelectItem value="1.3333333333333333" className="text-[10px] uppercase tracking-widest">4:3 Photo</SelectItem>
+                                  <SelectItem value="1.5" className="text-[10px] uppercase tracking-widest">3:2 Classic</SelectItem>
+                                  <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Style</SelectItem>
+                                </SelectContent>
+                             </Select>
+                          </div>
                         </div>
-                        <div className="h-6 w-[1px] bg-border" />
-                        <div className="flex items-center space-x-3">
-                           <CropIcon className="w-4 h-4 text-primary" />
-                           <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
-                              <SelectTrigger className="w-32 h-8 text-[10px] uppercase tracking-widest rounded-none border-border">
-                                <SelectValue placeholder="Aspect Ratio" />
-                              </SelectTrigger>
-                              <SelectContent className="rounded-none border-border">
-                                <SelectItem value="1.7777777777777777" className="text-[10px] uppercase tracking-widest">16:9 Cinema</SelectItem>
-                                <SelectItem value="1" className="text-[10px] uppercase tracking-widest">1:1 Square</SelectItem>
-                                <SelectItem value="1.3333333333333333" className="text-[10px] uppercase tracking-widest">4:3 Photo</SelectItem>
-                                <SelectItem value="1.5" className="text-[10px] uppercase tracking-widest">3:2 Classic</SelectItem>
-                                <SelectItem value="free" className="text-[10px] uppercase tracking-widest">Free Crop</SelectItem>
-                              </SelectContent>
-                           </Select>
-                        </div>
+                        <Button variant="ghost" size="sm" onClick={resetAdjustments} className="text-[9px] uppercase tracking-widest font-bold">
+                          <RotateCcw className="w-3 h-3 mr-2" /> Reset
+                        </Button>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={resetAdjustments} className="text-[9px] uppercase tracking-widest font-bold">
-                        <RotateCcw className="w-3 h-3 mr-2" /> Reset
-                      </Button>
                     </div>
                   )}
                 </div>
 
                 {/* Adjustments & Info */}
-                <div className="lg:col-span-5 space-y-8">
+                <div className="lg:col-span-5 space-y-6">
                   <div className="space-y-6 bg-accent/10 p-6 border border-border">
-                    <div className="flex items-center space-x-2 mb-2">
+                    <div className="flex items-center space-x-2 mb-2 border-b border-border pb-3">
                        <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-                       <span className="text-[9px] uppercase tracking-widest text-primary font-bold">Manual Adjustments</span>
+                       <span className="text-[9px] uppercase tracking-widest text-primary font-bold">Visual Refiner</span>
                     </div>
                     
-                    <div className="space-y-4">
+                    <div className="space-y-5">
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <Label className="uppercase text-[8px] tracking-widest text-muted-foreground flex items-center">
+                            <RotateCw className="w-3 h-3 mr-2" /> Rotation
+                          </Label>
+                          <span className="text-[8px] font-bold text-primary">{rotation}°</span>
+                        </div>
+                        <Slider value={[rotation]} min={0} max={360} step={1} onValueChange={([v]) => setRotation(v)} />
+                      </div>
+
                       <div className="space-y-2">
                         <div className="flex justify-between">
                           <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Brightness</Label>
@@ -202,6 +218,7 @@ export default function GalleryCMS() {
                         </div>
                         <Slider value={[brightness]} min={50} max={150} step={1} onValueChange={([v]) => setBrightness(v)} />
                       </div>
+
                       <div className="space-y-2">
                         <div className="flex justify-between">
                           <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Contrast</Label>
@@ -209,6 +226,7 @@ export default function GalleryCMS() {
                         </div>
                         <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
                       </div>
+
                       <div className="space-y-2">
                         <div className="flex justify-between">
                           <Label className="uppercase text-[8px] tracking-widest text-muted-foreground">Saturation</Label>
@@ -222,12 +240,12 @@ export default function GalleryCMS() {
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Asset Title</Label>
-                      <Input className="bg-background border-border rounded-none text-xs" placeholder="e.g. Saffron Sea Bass Detail" />
+                      <Input className="bg-background border-border rounded-none text-xs h-10" placeholder="e.g. Saffron Sea Bass Detail" />
                     </div>
                     <div className="space-y-2">
                       <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Category Mapping</Label>
                       <Select defaultValue="Culinary">
-                        <SelectTrigger className="w-full bg-background border-border rounded-none text-xs uppercase tracking-widest font-bold">
+                        <SelectTrigger className="w-full bg-background border-border rounded-none h-10 text-xs uppercase tracking-widest font-bold">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-none border-border">
@@ -238,16 +256,12 @@ export default function GalleryCMS() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Alt Text (SEO)</Label>
-                      <Input className="bg-background border-border rounded-none text-xs" placeholder="Describe the image..." />
-                    </div>
                   </div>
                 </div>
               </div>
               <DialogFooter className="pt-6 border-t border-border">
-                <Button className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-6 rounded-none">
-                  Finalize & Sync
+                <Button className="w-full bg-primary text-primary-foreground tracking-widest uppercase text-xs font-bold py-7 rounded-none">
+                  Finalize & Sync Asset
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -262,7 +276,7 @@ export default function GalleryCMS() {
             onClick={() => setFilter(cat)}
             className={cn(
               "text-[9px] uppercase tracking-[0.3em] pb-1 border-b transition-all",
-              filter === cat ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground"
+              filter === cat ? "text-primary border-primary font-bold" : "text-muted-foreground border-transparent hover:text-foreground"
             )}
           >
             {cat}
@@ -293,7 +307,7 @@ export default function GalleryCMS() {
                   <div className="p-4 flex justify-between items-center">
                     <div>
                       <h4 className="font-headline text-base">{img.title}</h4>
-                      <p className="text-[9px] uppercase tracking-widest text-muted-foreground">{img.category}</p>
+                      <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">{img.category}</p>
                     </div>
                     <Button variant="ghost" size="icon" className="text-muted-foreground/30 hover:text-foreground">
                       <MoreVertical className="w-4 h-4" />
@@ -307,10 +321,10 @@ export default function GalleryCMS() {
                   </div>
                   <div className="flex-1">
                     <h4 className="font-headline text-lg">{img.title}</h4>
-                    <p className="text-[9px] uppercase tracking-widest text-muted-foreground">{img.category}</p>
+                    <p className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">{img.category}</p>
                   </div>
                   <div className="flex items-center space-x-2">
-                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border flex items-center font-bold">
+                     <Button variant="outline" size="sm" className="rounded-none text-[9px] uppercase tracking-widest border-border flex items-center font-bold h-9 px-4">
                        <Edit2 className="w-3 h-3 mr-2" /> Modify
                      </Button>
                      <Button variant="ghost" size="icon" className="text-muted-foreground/30 hover:text-destructive">
