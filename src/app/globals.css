@@ -5,31 +5,50 @@
 
 @layer base {
   :root {
-    --background: 45 12% 7%;
-    --foreground: 45 20% 98%;
-    --card: 45 12% 9%;
-    --card-foreground: 45 20% 98%;
-    --popover: 45 12% 7%;
-    --popover-foreground: 45 20% 98%;
-    --primary: 51 100% 50%;
-    --primary-foreground: 45 12% 7%;
-    --secondary: 30 80% 55%;
-    --secondary-foreground: 45 20% 98%;
-    --muted: 45 7% 15%;
-    --muted-foreground: 45 5% 65%;
-    --accent: 30 80% 55%;
-    --accent-foreground: 45 20% 98%;
+    /* Light Mode: Elegant Cream & Rich Bronze */
+    --background: 30 25% 98%;
+    --foreground: 20 15% 15%;
+    --card: 30 25% 96%;
+    --card-foreground: 20 15% 15%;
+    --popover: 30 25% 98%;
+    --popover-foreground: 20 15% 15%;
+    --primary: 36 40% 45%;
+    --primary-foreground: 30 25% 98%;
+    --secondary: 30 15% 90%;
+    --secondary-foreground: 20 15% 15%;
+    --muted: 30 10% 92%;
+    --muted-foreground: 20 10% 45%;
+    --accent: 36 30% 92%;
+    --accent-foreground: 36 40% 45%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 45 10% 15%;
-    --input: 45 10% 15%;
-    --ring: 51 100% 50%;
-    --radius: 0.1rem;
-    --chart-1: 51 100% 50%;
-    --chart-2: 30 80% 55%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 30 15% 88%;
+    --input: 30 15% 88%;
+    --ring: 36 40% 45%;
+    --radius: 0rem; /* Sharp edges for luxury look */
+  }
+
+  .dark {
+    /* Dark Mode: Deep Onyx & Champagne Gold */
+    --background: 24 15% 5%;
+    --foreground: 36 20% 95%;
+    --card: 24 15% 7%;
+    --card-foreground: 36 20% 95%;
+    --popover: 24 15% 5%;
+    --popover-foreground: 36 20% 95%;
+    --primary: 36 35% 65%;
+    --primary-foreground: 24 15% 5%;
+    --secondary: 24 10% 12%;
+    --secondary-foreground: 36 20% 95%;
+    --muted: 24 10% 15%;
+    --muted-foreground: 36 10% 65%;
+    --accent: 36 25% 15%;
+    --accent-foreground: 36 35% 65%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 36 20% 95%;
+    --border: 24 10% 15%;
+    --input: 24 10% 15%;
+    --ring: 36 35% 65%;
   }
 }
 
@@ -38,27 +57,36 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
-    scroll-behavior: smooth;
+    @apply bg-background text-foreground font-body antialiased transition-colors duration-300;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline uppercase tracking-widest;
+    @apply font-headline uppercase tracking-[0.2em];
   }
-}
-
-.luxury-gradient {
-  background: linear-gradient(180deg, rgba(20, 19, 16, 0) 0%, rgba(20, 19, 16, 0.8) 100%);
 }
 
 .gold-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#FFD700] via-[#FDB931] to-[#FFD700];
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#C5A059] via-[#E2C285] to-[#C5A059];
 }
 
 .bronze-border {
-  border: 1px solid rgba(232, 140, 48, 0.3);
+  @apply border border-primary/20;
+}
+
+.luxury-gradient {
+  background: linear-gradient(180deg, rgba(var(--background), 0) 0%, rgba(var(--background), 0.9) 100%);
 }
 
 .nav-blur {
-  backdrop-filter: blur(12px);
-  background-color: rgba(20, 19, 16, 0.7);
+  @apply backdrop-blur-xl bg-background/70;
+}
+
+/* Custom Scrollbar for Luxury Feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/20 hover:bg-primary/40 transition-colors;
 }
