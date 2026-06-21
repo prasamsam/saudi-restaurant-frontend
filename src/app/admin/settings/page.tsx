@@ -11,7 +11,11 @@ import {
   Save,
   Upload,
   Edit2,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Wand2,
+  Sparkles,
+  Loader2,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,9 +24,40 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { editImage } from '@/ai/flows/image-editor-flow';
 
 export default function SettingsPage() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [aiInstruction, setAiInstruction] = useState("");
+  const [isEditingImage, setIsEditingImage] = useState(false);
+
+  const handleAiImageEdit = async () => {
+    if (!logoPreview || !aiInstruction) return;
+    setIsEditingImage(true);
+    try {
+      const result = await editImage({ 
+        imageUri: logoPreview, 
+        instruction: aiInstruction 
+      });
+      setLogoPreview(result.editedImageUri);
+      setAiInstruction("");
+    } catch (error) {
+      console.error("AI Image Edit failed", error);
+    } finally {
+      setIsEditingImage(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <div className="space-y-12 max-w-5xl mx-auto">
@@ -47,33 +82,69 @@ export default function SettingsPage() {
             <CardDescription className="text-[10px] uppercase tracking-widest">Visual assets for your establishment</CardDescription>
           </CardHeader>
           <CardContent className="p-8">
-            <div className="flex flex-col md:flex-row items-start gap-10">
-              <div className="w-48 h-48 bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group">
-                {logoPreview ? (
-                  <>
-                    <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain p-4" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest">
-                        <Edit2 className="w-4 h-4 mr-2" /> Edit Logo
-                      </Button>
+            <div className="flex flex-col lg:flex-row items-start gap-10">
+              <div className="space-y-6 w-full lg:w-48">
+                <div className="w-full aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group">
+                  {logoPreview ? (
+                    <>
+                      <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain p-4" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
+                        <Button variant="ghost" className="text-white text-[8px] uppercase tracking-widest h-auto p-2">
+                          <Edit2 className="w-3 h-3 mr-2" /> Replace
+                        </Button>
+                        <input 
+                          type="file" 
+                          className="absolute inset-0 opacity-0 cursor-pointer" 
+                          onChange={handleFileChange}
+                        />
+                        <Button 
+                          variant="destructive" 
+                          size="icon" 
+                          className="w-6 h-6 rounded-none"
+                          onClick={() => setLogoPreview(null)}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-8 h-8 text-muted-foreground mb-4" />
+                      <p className="text-[8px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Official Logo</p>
+                      <input 
+                        type="file" 
+                        className="absolute inset-0 opacity-0 cursor-pointer" 
+                        onChange={handleFileChange}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {/* AI Logo Refiner */}
+                {logoPreview && (
+                  <div className="p-4 bg-primary/5 border border-primary/20 space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Wand2 className="w-3 h-3 text-primary" />
+                      <span className="text-[8px] uppercase tracking-widest text-primary font-bold">AI Refiner</span>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-8 h-8 text-muted-foreground mb-4" />
-                    <p className="text-[8px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Official Logo</p>
-                    <input 
-                      type="file" 
-                      className="absolute inset-0 opacity-0 cursor-pointer" 
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) setLogoPreview(URL.createObjectURL(file));
-                      }}
+                    <Input 
+                      value={aiInstruction}
+                      onChange={(e) => setAiInstruction(e.target.value)}
+                      placeholder="e.g. 'Make it more minimal'"
+                      className="h-8 text-[9px] bg-background border-border rounded-none"
                     />
-                  </>
+                    <Button 
+                      disabled={isEditingImage || !aiInstruction}
+                      onClick={handleAiImageEdit}
+                      className="w-full h-8 text-[8px] uppercase tracking-widest rounded-none bg-primary text-primary-foreground"
+                    >
+                      {isEditingImage ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                    </Button>
+                  </div>
                 )}
               </div>
-              <div className="flex-1 space-y-6">
+              
+              <div className="flex-1 w-full space-y-6">
                 <div className="space-y-3">
                   <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Company Legal Name</Label>
                   <Input className="bg-background border-border rounded-none h-12" defaultValue="Majesty Bistro Group L.L.C" />

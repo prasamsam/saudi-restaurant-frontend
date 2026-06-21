@@ -9,7 +9,8 @@ import {
   Loader2,
   Upload,
   Edit2,
-  X
+  X,
+  Wand2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,11 +28,13 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogTrigger,
-  DialogFooter
+  DialogFooter,
+  DialogDescription
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateCulinaryDescription } from '@/ai/flows/culinary-description-generator';
+import { editImage } from '@/ai/flows/image-editor-flow';
 import { cn } from '@/lib/utils';
 
 const mockMenu = [
@@ -43,9 +46,11 @@ const mockMenu = [
 
 export default function MenuManagement() {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isEditingImage, setIsEditingImage] = useState(false);
   const [description, setDescription] = useState("");
   const [keywords, setKeywords] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [aiInstruction, setAiInstruction] = useState("");
 
   const handleAiGenerate = async () => {
     if (!keywords) return;
@@ -60,10 +65,31 @@ export default function MenuManagement() {
     }
   };
 
+  const handleAiImageEdit = async () => {
+    if (!previewImage || !aiInstruction) return;
+    setIsEditingImage(true);
+    try {
+      const result = await editImage({ 
+        imageUri: previewImage, 
+        instruction: aiInstruction 
+      });
+      setPreviewImage(result.editedImageUri);
+      setAiInstruction("");
+    } catch (error) {
+      console.error("AI Image Edit failed", error);
+    } finally {
+      setIsEditingImage(false);
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setPreviewImage(URL.createObjectURL(file));
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -80,103 +106,131 @@ export default function MenuManagement() {
               <Plus className="w-4 h-4 mr-2" /> Add New Dish
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-border text-foreground max-w-4xl rounded-none">
+          <DialogContent className="bg-card border-border text-foreground max-w-5xl rounded-none">
             <DialogHeader>
               <DialogTitle className="font-headline text-2xl">Add New Menu Item</DialogTitle>
             </DialogHeader>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 py-6">
-              {/* Image Upload Area */}
-              <div className="space-y-4">
-                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Dish Presentation</Label>
-                <div className="relative aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center group overflow-hidden">
-                   {previewImage ? (
-                     <>
-                       <img src={previewImage} alt="Dish Preview" className="w-full h-full object-cover" />
-                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3">
-                          <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest font-bold flex items-center">
-                            <Edit2 className="w-3.5 h-3.5 mr-2" /> Edit/Replace
-                          </Button>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-6">
+              {/* Image Upload & AI Lab */}
+              <div className="lg:col-span-4 space-y-6">
+                <div className="space-y-4">
+                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Dish Presentation</Label>
+                  <div className="relative aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center group overflow-hidden">
+                     {previewImage ? (
+                       <>
+                         <img src={previewImage} alt="Dish Preview" className="w-full h-full object-cover" />
+                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3">
+                            <Button variant="ghost" className="text-white text-[10px] uppercase tracking-widest font-bold flex items-center">
+                              <Edit2 className="w-3.5 h-3.5 mr-2" /> Replace Asset
+                            </Button>
+                            <input 
+                              type="file" 
+                              className="absolute inset-0 opacity-0 cursor-pointer" 
+                              onChange={handleFileChange}
+                            />
+                            <Button 
+                              variant="destructive" 
+                              size="icon" 
+                              className="w-8 h-8 rounded-none"
+                              onClick={() => setPreviewImage(null)}
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                         </div>
+                       </>
+                     ) : (
+                       <>
+                          <Upload className="w-8 h-8 text-muted-foreground mb-3 group-hover:text-primary transition-colors" />
+                          <p className="text-[9px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Professional Shot</p>
                           <input 
                             type="file" 
                             className="absolute inset-0 opacity-0 cursor-pointer" 
                             onChange={handleFileChange}
                           />
-                          <Button 
-                            variant="destructive" 
-                            size="icon" 
-                            className="w-8 h-8 rounded-none"
-                            onClick={() => setPreviewImage(null)}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                       </div>
-                     </>
-                   ) : (
-                     <>
-                        <Upload className="w-8 h-8 text-muted-foreground mb-3 group-hover:text-primary transition-colors" />
-                        <p className="text-[9px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Professional Shot</p>
-                        <input 
-                          type="file" 
-                          className="absolute inset-0 opacity-0 cursor-pointer" 
-                          onChange={handleFileChange}
-                        />
-                     </>
-                   )}
-                </div>
-                <p className="text-[8px] text-muted-foreground uppercase tracking-widest text-center">Minimum resolution: 1200x1200px</p>
-              </div>
-
-              {/* Basic Details */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Item Name</Label>
-                  <Input className="bg-background border-border rounded-none" placeholder="e.g. Spiced Lobster" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category</Label>
-                  <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-sm outline-none font-bold tracking-widest">
-                    <option value="appetizers">Appetizers</option>
-                    <option value="mains">Mains</option>
-                    <option value="desserts">Desserts</option>
-                    <option value="beverages">Beverages</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Price (SAR)</Label>
-                  <Input className="bg-background border-border rounded-none h-12 text-lg font-headline font-bold gold-text" type="number" placeholder="250" />
-                </div>
-              </div>
-
-              {/* AI & Descriptions */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Description</Label>
-                    <Button 
-                      variant="ghost" 
-                      className="h-auto p-0 text-[9px] text-primary hover:text-foreground transition-colors font-bold tracking-widest"
-                      onClick={handleAiGenerate}
-                      disabled={isGenerating || !keywords}
-                    >
-                      {isGenerating ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Sparkles className="w-3 h-3 mr-1" />}
-                      AI GENERATE
-                    </Button>
+                       </>
+                     )}
                   </div>
-                  <Textarea 
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="bg-background border-border rounded-none min-h-[140px] text-xs leading-relaxed" 
-                    placeholder="Describe the masterpiece..." 
-                  />
                 </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">AI Keywords (comma separated)</Label>
-                  <Input 
-                    value={keywords}
-                    onChange={(e) => setKeywords(e.target.value)}
-                    className="bg-background border-border rounded-none text-xs" 
-                    placeholder="lobster, saffron, butter, luxury" 
-                  />
+
+                {/* AI Image Lab */}
+                {previewImage && (
+                  <div className="p-5 bg-primary/5 border border-primary/20 space-y-4">
+                    <div className="flex items-center space-x-2">
+                      <Wand2 className="w-3.5 h-3.5 text-primary" />
+                      <span className="text-[9px] uppercase tracking-widest text-primary font-bold">AI Image Lab</span>
+                    </div>
+                    <div className="space-y-2">
+                      <Input 
+                        value={aiInstruction}
+                        onChange={(e) => setAiInstruction(e.target.value)}
+                        placeholder="e.g. 'Add gold leaf highlights'"
+                        className="h-9 text-[10px] bg-background border-border rounded-none"
+                      />
+                      <Button 
+                        disabled={isEditingImage || !aiInstruction}
+                        onClick={handleAiImageEdit}
+                        className="w-full h-8 text-[9px] uppercase tracking-widest rounded-none bg-primary text-primary-foreground font-bold"
+                      >
+                        {isEditingImage ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <Sparkles className="w-3 h-3 mr-2" />}
+                        Apply AI Refinement
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Basic Details & AI Description */}
+              <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Item Name</Label>
+                    <Input className="bg-background border-border rounded-none" placeholder="e.g. Spiced Lobster" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Category</Label>
+                    <select className="w-full bg-background border border-border text-foreground h-10 px-3 rounded-none text-sm outline-none font-bold tracking-widest">
+                      <option value="appetizers">Appetizers</option>
+                      <option value="mains">Mains</option>
+                      <option value="desserts">Desserts</option>
+                      <option value="beverages">Beverages</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Price (SAR)</Label>
+                    <Input className="bg-background border-border rounded-none h-12 text-lg font-headline font-bold gold-text" type="number" placeholder="250" />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">Description</Label>
+                      <Button 
+                        variant="ghost" 
+                        className="h-auto p-0 text-[9px] text-primary hover:text-foreground transition-colors font-bold tracking-widest"
+                        onClick={handleAiGenerate}
+                        disabled={isGenerating || !keywords}
+                      >
+                        {isGenerating ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Sparkles className="w-3 h-3 mr-1" />}
+                        AI GENERATE
+                      </Button>
+                    </div>
+                    <Textarea 
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="bg-background border-border rounded-none min-h-[140px] text-xs leading-relaxed" 
+                      placeholder="Describe the masterpiece..." 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[9px] tracking-widest text-muted-foreground">AI Keywords (comma separated)</Label>
+                    <Input 
+                      value={keywords}
+                      onChange={(e) => setKeywords(e.target.value)}
+                      className="bg-background border-border rounded-none text-xs" 
+                      placeholder="lobster, saffron, butter, luxury" 
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -210,7 +264,7 @@ export default function MenuManagement() {
                       <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
-                        <ImageIcon className="w-5 h-5" />
+                        <Edit2 className="w-5 h-5" />
                       </div>
                     )}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
