@@ -4,9 +4,6 @@
 import React, { useState } from 'react';
 import { 
   Plus, 
-  Search, 
-  Filter, 
-  MoreVertical, 
   Edit, 
   Trash2, 
   Sparkles,
@@ -33,6 +30,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateCulinaryDescription } from '@/ai/flows/culinary-description-generator';
+import { cn } from '@/lib/utils';
 
 const mockMenu = [
   { id: 1, name: "Golden Lamb Shank", category: "Mains", price: "SAR 340", status: "Active" },

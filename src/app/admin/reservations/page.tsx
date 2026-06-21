@@ -3,20 +3,16 @@
 
 import React, { useState } from 'react';
 import { 
-  Calendar, 
-  Clock, 
   Users as UsersIcon, 
-  ChevronRight, 
   CheckCircle2, 
   XCircle,
-  Clock3,
-  Search,
-  Filter
+  MoreVertical,
+  Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const mockReservations = [
   { id: 1, guest: "Ahmed Al-Saud", date: "2024-05-20", time: "19:30", guests: 4, status: "Confirmed", type: "VIP" },
