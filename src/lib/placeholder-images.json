@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-video",
+      "description": "Cinematic luxury restaurant interior",
+      "imageUrl": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=1920",
+      "imageHint": "luxury restaurant interior"
+    },
+    {
+      "id": "about-chef",
+      "description": "Executive head chef preparing food",
+      "imageUrl": "https://images.unsplash.com/photo-1583394293214-28dea15ee548?auto=format&fit=crop&q=80&w=800",
+      "imageHint": "professional chef"
+    },
+    {
+      "id": "dish-1",
+      "description": "Signature Lamb Shank with Saffron Rice",
+      "imageUrl": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=800",
+      "imageHint": "gourmet lamb dish"
+    },
+    {
+      "id": "dish-2",
+      "description": "Luxury Mezze Platter",
+      "imageUrl": "https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=800",
+      "imageHint": "mezze platter"
+    },
+    {
+      "id": "dish-3",
+      "description": "Saffron Infused Dessert",
+      "imageUrl": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&q=80&w=800",
+      "imageHint": "luxury dessert"
+    },
+    {
+      "id": "interior-1",
+      "description": "VIP Lounge Interior",
+      "imageUrl": "https://images.unsplash.com/photo-1550966841-3ee7adac16ef?auto=format&fit=crop&q=80&w=1200",
+      "imageHint": "luxury lounge"
+    },
+    {
+      "id": "interior-2",
+      "description": "Outdoor Terrace Seating",
+      "imageUrl": "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=1200",
+      "imageHint": "restaurant terrace"
+    }
+  ]
 }
