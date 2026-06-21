@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Plus, 
   Edit, 
@@ -11,8 +12,6 @@ import {
   Edit2,
   X,
   SlidersHorizontal,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   Crop as CropIcon,
   RotateCw
@@ -47,7 +46,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateCulinaryDescription } from '@/ai/flows/culinary-description-generator';
 import { cn } from '@/lib/utils';
-import Cropper, { Area } from 'react-easy-crop';
+import ReactCrop, { centerCrop, makeAspectCrop, Crop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 
 const mockMenu = [
   { id: 1, name: "Golden Lamb Shank", category: "Mains", price: "SAR 340", status: "Active", image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=200" },
@@ -63,13 +63,13 @@ export default function MenuManagement() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
   // Visual Editor State
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [crop, setCrop] = useState<Crop>();
   const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const handleAiGenerate = async () => {
     if (!keywords) return;
@@ -84,9 +84,16 @@ export default function MenuManagement() {
     }
   };
 
-  const onCropComplete = useCallback((_ : Area, __ : Area) => {
-    // Crop logic for final data
-  }, []);
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (aspect) {
+      const { width, height } = e.currentTarget;
+      setCrop(centerCrop(
+        makeAspectCrop({ unit: '%', width: 90 }, aspect, width, height),
+        width,
+        height
+      ));
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -104,10 +111,9 @@ export default function MenuManagement() {
     setBrightness(100);
     setContrast(100);
     setSaturation(100);
-    setZoom(1);
     setRotation(0);
     setAspect(1);
-    setCrop({ x: 0, y: 0 });
+    setCrop(undefined);
   };
 
   return (
@@ -132,23 +138,30 @@ export default function MenuManagement() {
               <div className="lg:col-span-5 space-y-6">
                 <div className="space-y-4">
                   <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Dish Presentation</Label>
-                  <div className="relative aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[400px]">
+                  <div className="relative bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center group overflow-hidden min-h-[400px]">
                      {previewImage ? (
-                       <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
-                          <Cropper
-                            image={previewImage}
+                       <div className="flex items-center justify-center w-full p-2">
+                          <ReactCrop
                             crop={crop}
-                            zoom={zoom}
-                            rotation={rotation}
+                            onChange={(c) => setCrop(c)}
                             aspect={aspect}
-                            onCropChange={setCrop}
-                            onCropComplete={onCropComplete}
-                            onZoomChange={setZoom}
-                            onRotationChange={setRotation}
-                          />
+                          >
+                            <img 
+                              ref={imgRef}
+                              src={previewImage} 
+                              alt="Dish Preview"
+                              onLoad={onImageLoad}
+                              style={{ 
+                                filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`,
+                                transform: `rotate(${rotation}deg)`,
+                                transition: 'transform 0.3s ease'
+                              }}
+                              className="max-w-full h-auto"
+                            />
+                          </ReactCrop>
                        </div>
                      ) : (
-                       <>
+                       <div className="flex flex-col items-center py-20">
                           <Upload className="w-8 h-8 text-muted-foreground mb-3 group-hover:text-primary transition-colors" />
                           <p className="text-[9px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Professional Shot</p>
                           <input 
@@ -156,7 +169,7 @@ export default function MenuManagement() {
                             className="absolute inset-0 opacity-0 cursor-pointer" 
                             onChange={handleFileChange}
                           />
-                       </>
+                       </div>
                      )}
                   </div>
                 </div>
@@ -178,7 +191,20 @@ export default function MenuManagement() {
                         <Label className="text-[8px] uppercase tracking-widest text-muted-foreground font-bold flex items-center">
                            <CropIcon className="w-3 h-3 mr-2" /> Format Selection
                         </Label>
-                        <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                        <Select value={aspect?.toString() || "free"} onValueChange={(val) => {
+                          const newAspect = val === "free" ? undefined : parseFloat(val);
+                          setAspect(newAspect);
+                          if (imgRef.current && newAspect) {
+                            const { width, height } = imgRef.current;
+                            setCrop(centerCrop(
+                              makeAspectCrop({ unit: '%', width: 90 }, newAspect, width, height),
+                              width,
+                              height
+                            ));
+                          } else {
+                            setCrop(undefined);
+                          }
+                        }}>
                            <SelectTrigger className="w-full h-9 text-[10px] uppercase tracking-widest rounded-none border-border">
                               <SelectValue placeholder="Select Ratio" />
                            </SelectTrigger>
@@ -215,14 +241,6 @@ export default function MenuManagement() {
                             </div>
                             <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
                           </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-center space-x-6 pt-2 border-t border-border mt-2">
-                        <div className="flex items-center space-x-2">
-                          <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-3.5 h-3.5" /></Button>
-                          <span className="text-[9px] font-bold w-10 text-center">{Math.round(zoom * 100)}%</span>
-                          <Button variant="outline" size="icon" className="w-8 h-8 rounded-none border-border" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-3.5 h-3.5" /></Button>
                         </div>
                       </div>
                     </div>

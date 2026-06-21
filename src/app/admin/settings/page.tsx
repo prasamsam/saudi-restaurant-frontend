@@ -1,8 +1,8 @@
+
 "use client";
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
-  Settings as SettingsIcon, 
   Store, 
   Clock, 
   Bell, 
@@ -10,12 +10,9 @@ import {
   Globe,
   Save,
   Upload,
-  Edit2,
-  Image as ImageIcon,
+  ImageIcon,
   X,
   SlidersHorizontal,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   Crop as CropIcon,
   RotateCw
@@ -35,23 +32,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import Cropper, { Area } from 'react-easy-crop';
+import ReactCrop, { centerCrop, makeAspectCrop, Crop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 
 export default function SettingsPage() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  
+  const imgRef = useRef<HTMLImageElement>(null);
+
   // Manual Editor State
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [crop, setCrop] = useState<Crop>();
   const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(1);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
-
-  const onCropComplete = useCallback((_ : Area, __ : Area) => {
-    // Crop logic for final data
-  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -65,14 +59,24 @@ export default function SettingsPage() {
     }
   };
 
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (aspect) {
+      const { width, height } = e.currentTarget;
+      setCrop(centerCrop(
+        makeAspectCrop({ unit: '%', width: 90 }, aspect, width, height),
+        width,
+        height
+      ));
+    }
+  };
+
   const resetVisuals = () => {
     setBrightness(100);
     setContrast(100);
     setSaturation(100);
-    setZoom(1);
     setRotation(0);
     setAspect(1);
-    setCrop({ x: 0, y: 0 });
+    setCrop(undefined);
   };
 
   return (
@@ -101,33 +105,42 @@ export default function SettingsPage() {
             <div className="flex flex-col lg:flex-row items-start gap-12">
               <div className="space-y-6 w-full lg:w-80">
                 <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Official Logo</Label>
-                <div className="w-full aspect-square bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group overflow-hidden h-[300px]">
+                <div className="w-full bg-accent/30 border border-dashed border-border flex flex-col items-center justify-center relative group overflow-hidden min-h-[300px]">
                   {logoPreview ? (
-                    <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
-                      <Cropper
-                        image={logoPreview}
-                        crop={crop}
-                        zoom={zoom}
-                        rotation={rotation}
-                        aspect={aspect}
-                        onCropChange={setCrop}
-                        onCropComplete={onCropComplete}
-                        onZoomChange={setZoom}
-                        onRotationChange={setRotation}
-                      />
-                      <div className="absolute top-2 right-2 z-10">
+                    <div className="flex flex-col items-center w-full p-4">
+                      <div className="relative w-full overflow-auto bg-white/5 p-2">
+                        <ReactCrop
+                          crop={crop}
+                          onChange={(c) => setCrop(c)}
+                          aspect={aspect}
+                        >
+                          <img 
+                            ref={imgRef}
+                            src={logoPreview} 
+                            alt="Logo Preview"
+                            onLoad={onImageLoad}
+                            style={{ 
+                              filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`,
+                              transform: `rotate(${rotation}deg)`,
+                              transition: 'transform 0.3s ease'
+                            }}
+                            className="max-w-full h-auto"
+                          />
+                        </ReactCrop>
+                      </div>
+                      <div className="mt-4 flex space-x-2">
                         <Button 
                           variant="destructive" 
-                          size="icon" 
-                          className="w-6 h-6 rounded-none shadow-xl"
+                          size="sm" 
+                          className="rounded-none h-8 text-[8px] uppercase tracking-widest"
                           onClick={() => setLogoPreview(null)}
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-3 h-3 mr-2" /> Remove Asset
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <>
+                    <div className="flex flex-col items-center py-10">
                       <Upload className="w-8 h-8 text-muted-foreground mb-4" />
                       <p className="text-[8px] uppercase tracking-widest text-muted-foreground text-center px-4">Upload Official Logo</p>
                       <input 
@@ -135,7 +148,7 @@ export default function SettingsPage() {
                         className="absolute inset-0 opacity-0 cursor-pointer" 
                         onChange={handleFileChange}
                       />
-                    </>
+                    </div>
                   )}
                 </div>
 
@@ -156,7 +169,20 @@ export default function SettingsPage() {
                          <div className="flex items-center text-[7px] uppercase tracking-widest text-muted-foreground mb-1">
                             <CropIcon className="w-2.5 h-2.5 mr-2" /> Format
                          </div>
-                         <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                         <Select value={aspect?.toString() || "free"} onValueChange={(val) => {
+                           const newAspect = val === "free" ? undefined : parseFloat(val);
+                           setAspect(newAspect);
+                           if (imgRef.current && newAspect) {
+                             const { width, height } = imgRef.current;
+                             setCrop(centerCrop(
+                               makeAspectCrop({ unit: '%', width: 90 }, newAspect, width, height),
+                               width,
+                               height
+                             ));
+                           } else {
+                             setCrop(undefined);
+                           }
+                         }}>
                            <SelectTrigger className="w-full h-8 text-[9px] uppercase tracking-widest rounded-none border-border">
                               <SelectValue placeholder="Format" />
                            </SelectTrigger>
@@ -194,12 +220,6 @@ export default function SettingsPage() {
                             <Slider value={[contrast]} min={50} max={150} step={1} onValueChange={([v]) => setContrast(v)} />
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex justify-center space-x-3 pt-2 border-t border-border">
-                        <Button variant="outline" size="icon" className="w-7 h-7 rounded-none border-border" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-3 h-3" /></Button>
-                        <span className="text-[9px] font-bold self-center w-8 text-center">{Math.round(zoom * 100)}%</span>
-                        <Button variant="outline" size="icon" className="w-7 h-7 rounded-none border-border" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-3 h-3" /></Button>
                       </div>
                     </div>
                   </div>

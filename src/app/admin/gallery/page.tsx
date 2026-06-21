@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Plus, 
   Trash2, 
@@ -9,11 +10,8 @@ import {
   List, 
   MoreVertical,
   ImageIcon,
-  Eye,
   Edit2,
   X,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   SlidersHorizontal,
   Crop as CropIcon,
@@ -40,7 +38,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { cn } from '@/lib/utils';
-import Cropper, { Area } from 'react-easy-crop';
+import ReactCrop, { centerCrop, makeAspectCrop, Crop, PixelCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 
 const mockGallery = [
   { id: 1, title: "Grand Ballroom", category: "Interior", url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400" },
@@ -57,17 +56,13 @@ export default function GalleryCMS() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
   // Editor State
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [crop, setCrop] = useState<Crop>();
   const [rotation, setRotation] = useState(0);
   const [aspect, setAspect] = useState<number | undefined>(16 / 9);
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
-
-  const onCropComplete = useCallback((_: Area, __: Area) => {
-    // Logic for final crop data if needed for backend
-  }, []);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -81,14 +76,29 @@ export default function GalleryCMS() {
     }
   };
 
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (aspect) {
+      const { width, height } = e.currentTarget;
+      setCrop(centerCrop(
+        makeAspectCrop(
+          { unit: '%', width: 90 },
+          aspect,
+          width,
+          height
+        ),
+        width,
+        height
+      ));
+    }
+  };
+
   const resetAdjustments = () => {
     setBrightness(100);
     setContrast(100);
     setSaturation(100);
-    setZoom(1);
     setRotation(0);
-    setCrop({ x: 0, y: 0 });
     setAspect(16 / 9);
+    setCrop(undefined);
   };
 
   return (
@@ -130,23 +140,31 @@ export default function GalleryCMS() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-4">
                 {/* Manual Editor Area */}
                 <div className="lg:col-span-7 space-y-6">
-                  <div className="relative aspect-video bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden h-[450px]">
+                  <div className="relative bg-accent/30 border-2 border-dashed border-border flex flex-col items-center justify-center group overflow-hidden min-h-[450px]">
                     {previewImage ? (
-                      <div className="relative w-full h-full" style={{ filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)` }}>
-                        <Cropper
-                          image={previewImage}
+                      <div className="flex items-center justify-center w-full p-4 overflow-auto">
+                        <ReactCrop
                           crop={crop}
-                          zoom={zoom}
-                          rotation={rotation}
+                          onChange={(c) => setCrop(c)}
                           aspect={aspect}
-                          onCropChange={setCrop}
-                          onCropComplete={onCropComplete}
-                          onZoomChange={setZoom}
-                          onRotationChange={setRotation}
-                        />
+                          className="max-h-[60vh]"
+                        >
+                          <img 
+                            ref={imgRef}
+                            src={previewImage} 
+                            alt="Preview"
+                            onLoad={onImageLoad}
+                            style={{ 
+                              filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`,
+                              transform: `rotate(${rotation}deg)`,
+                              transition: 'transform 0.3s ease'
+                            }}
+                            className="max-w-full h-auto block"
+                          />
+                        </ReactCrop>
                       </div>
                     ) : (
-                      <>
+                      <div className="flex flex-col items-center py-20">
                         <Upload className="w-10 h-10 mb-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Drop Asset Here</p>
                         <input 
@@ -154,7 +172,7 @@ export default function GalleryCMS() {
                           className="absolute inset-0 opacity-0 cursor-pointer" 
                           onChange={handleFileChange}
                         />
-                      </>
+                      </div>
                     )}
                   </div>
 
@@ -162,15 +180,22 @@ export default function GalleryCMS() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between px-4 py-3 bg-accent/20 border border-border">
                         <div className="flex items-center space-x-6">
-                          <div className="flex items-center space-x-2">
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoom(z => Math.max(1, z - 0.1))}><Minimize2 className="w-4 h-4" /></Button>
-                            <span className="text-[10px] uppercase tracking-widest font-bold w-12 text-center">{Math.round(zoom * 100)}%</span>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoom(z => Math.min(3, z + 0.1))}><Maximize2 className="w-4 h-4" /></Button>
-                          </div>
-                          <div className="h-6 w-[1px] bg-border" />
                           <div className="flex items-center space-x-3">
                              <CropIcon className="w-4 h-4 text-primary" />
-                             <Select value={aspect?.toString() || "free"} onValueChange={(val) => setAspect(val === "free" ? undefined : parseFloat(val))}>
+                             <Select value={aspect?.toString() || "free"} onValueChange={(val) => {
+                               const newAspect = val === "free" ? undefined : parseFloat(val);
+                               setAspect(newAspect);
+                               if (imgRef.current && newAspect) {
+                                  const { width, height } = imgRef.current;
+                                  setCrop(centerCrop(
+                                    makeAspectCrop({ unit: '%', width: 90 }, newAspect, width, height),
+                                    width,
+                                    height
+                                  ));
+                               } else {
+                                  setCrop(undefined);
+                               }
+                             }}>
                                 <SelectTrigger className="w-32 h-8 text-[10px] uppercase tracking-widest rounded-none border-border">
                                   <SelectValue placeholder="Aspect Ratio" />
                                 </SelectTrigger>
