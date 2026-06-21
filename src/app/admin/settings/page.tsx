@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -15,7 +14,12 @@ import {
   SlidersHorizontal,
   RotateCcw,
   Crop as CropIcon,
-  RotateCw
+  RotateCw,
+  Instagram,
+  Twitter,
+  Facebook,
+  Linkedin,
+  Share2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -80,7 +84,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-12 max-w-5xl mx-auto">
+    <div className="space-y-12 max-w-5xl mx-auto pb-20">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
           <h1 className="font-headline text-4xl mb-2">System Settings</h1>
@@ -235,6 +239,45 @@ export default function SettingsPage() {
                   <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold">Tax Registration Number (TRN)</Label>
                   <Input className="bg-background border-border rounded-none h-12" defaultValue="123-4567-890-SA" />
                 </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Social Media Presence */}
+        <Card className="bg-card border-border rounded-none shadow-none">
+          <CardHeader className="p-8 border-b border-border">
+            <div className="flex items-center space-x-4 mb-2">
+              <Share2 className="w-5 h-5 text-primary" />
+              <CardTitle className="font-headline text-2xl">Social Media Presence</CardTitle>
+            </div>
+            <CardDescription className="text-[10px] uppercase tracking-widest">Manage your establishment's digital footprint</CardDescription>
+          </CardHeader>
+          <CardContent className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-3">
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
+                  <Instagram className="w-3.5 h-3.5 mr-2 text-primary" /> Instagram
+                </Label>
+                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://instagram.com/majestybistro" defaultValue="https://instagram.com/majestybistro" />
+              </div>
+              <div className="space-y-3">
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
+                  <Twitter className="w-3.5 h-3.5 mr-2 text-primary" /> X / Twitter
+                </Label>
+                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://x.com/majestybistro" defaultValue="https://x.com/majestybistro" />
+              </div>
+              <div className="space-y-3">
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
+                  <Facebook className="w-3.5 h-3.5 mr-2 text-primary" /> Facebook
+                </Label>
+                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://facebook.com/majestybistro" defaultValue="https://facebook.com/majestybistro" />
+              </div>
+              <div className="space-y-3">
+                <Label className="uppercase text-[9px] tracking-widest text-muted-foreground font-bold flex items-center">
+                  <Linkedin className="w-3.5 h-3.5 mr-2 text-primary" /> LinkedIn
+                </Label>
+                <Input className="bg-background border-border rounded-none h-12 text-xs" placeholder="https://linkedin.com/company/majestybistro" />
               </div>
             </div>
           </CardContent>
