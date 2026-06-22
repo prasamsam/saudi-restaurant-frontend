@@ -37,7 +37,8 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Production build (NODE_ENV is already set in your build script)
-RUN npm run build
+# Also ensure a public/ dir exists so the runner COPY never fails
+RUN npm run build && mkdir -p public
 
 
 # ─────────────────────────────────────────────
@@ -55,13 +56,13 @@ RUN addgroup --system --gid 1001 nodejs \
  && adduser  --system --uid 1001 nextjs
 
 # Copy only the artifacts Next.js needs to run
-COPY --from=builder /app/public           ./public
+# public/ may be empty but must exist — created in builder above
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # next build with output: 'standalone' copies the minimal server;
 # without it, copy the full .next + node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static     ./.next/static
-
 
 USER nextjs
 
